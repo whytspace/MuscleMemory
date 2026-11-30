@@ -4,6 +4,8 @@ All notable player-facing changes are recorded here.
 
 ## Unreleased
 
+- **[Change]** Updated for patch 12.1.7.
+
 ## 0.19.0 - 2026-10-27
 
 - **[New]** The apply prompt now has a **Not this session** button that stops further prompts until your next login, for when you park something on a bar on purpose.
