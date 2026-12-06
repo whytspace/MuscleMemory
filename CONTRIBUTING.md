@@ -144,16 +144,14 @@ Outputs go to `docs/images/`. ImageMagick is required. `pngquant` and `oxipng` a
 Start from a clean `main` branch:
 
 ```sh
-scripts/release.sh patch
-scripts/release.sh minor
-scripts/release.sh major
+scripts/release.sh
 ```
 
-The script updates the version and changelog, runs checks, commits, and tags. It does not push.
+Versions are a plain counter (`v20`, `v21`, …), no semantic versioning; v20 follows 0.19.0. The script bumps the TOC version and the changelog, runs the checks, commits and tags. It does not push.
 
 ```sh
 git push origin main
-git push origin vX.Y.Z
+git push origin vN
 ```
 
 Pushing the tag builds the zip and publishes the GitHub release. CurseForge also needs its project ID in `MuscleMemory.toc` and the `CF_API_TOKEN` repository secret.

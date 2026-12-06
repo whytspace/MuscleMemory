@@ -44,7 +44,7 @@ body:
     id: version
     attributes:
       label: Muscle Memory version
-      placeholder: v0.20.0
+      placeholder: v20
     validations:
       required: true
   - type: input
