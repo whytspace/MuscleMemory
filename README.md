@@ -39,9 +39,7 @@ has for the job. One binding, every class.
   with something on the cursor — it waits rather than half-applying.
 - **Undo your slips.** Every configuration change — a deleted layer, a mis-assigned slot, a whole
   import — reverts step by step, and the window jumps to what changed.
-- **WoW Forever, too.** Spell slots follow your highest rank, stay a set number of ranks below it,
-  or keep one rank. The specialization condition uses your main talent tree, and the built-in smart
-  actions are Forever's own, pet abilities included.
+- **WoW Forever, too.** Choose spell ranks per slot, and tie layers to talent trees or talent sets.
 - **Scriptable.** A public API lets macros and other add-ons drive everything in the window 😉
 - **Separate setups.** Profiles keep independent configurations you can switch at once — an
   account-wide default, or a dedicated one per character.

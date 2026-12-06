@@ -41,9 +41,7 @@ Fähigkeit, die er dafür wirklich hat. Eine Belegung, jede Klasse.
 - **Fehler rückgängig machen.** Jede Konfigurationsänderung – eine gelöschte Ebene, ein falsch
   belegter Slot, ein ganzer Import – lässt sich Schritt für Schritt zurücknehmen, und das Fenster
   springt zur Änderung.
-- **Auch WoW Forever.** Zauber-Slots folgen deinem höchsten Rang, bleiben eine feste Zahl Ränge
-  darunter oder behalten einen Rang. Die Spezialisierungsbedingung nutzt deinen Haupttalentbaum, und
-  die eingebauten smarten Aktionen sind eigene für Forever, Begleiterfähigkeiten inklusive.
+- **Auch WoW Forever.** Wähle Zauberränge pro Slot und knüpfe Ebenen an Talentbäume oder Talentsets.
 - **Skriptbar.** Über eine öffentliche API steuern Makros und andere Add-ons alles, was das Fenster
   kann 😉
 - **Getrennte Setups.** Profile halten unabhängige Konfigurationen, zwischen denen du sofort
