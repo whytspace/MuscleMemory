@@ -1,4 +1,4 @@
-## Interface: 120105, 120107
+## Interface: 120105, 120107, 16001
 ## Title: Muscle Memory
 ## Notes: Bind buttons by purpose, not just spells.
 ## Notes-deDE: Belege Knöpfe nach Zweck, nicht nur nach Zauber.
@@ -23,6 +23,7 @@ Defaults.lua
 
 Util/Print.lua
 Util/Tables.lua
+Util/Specs.lua
 Util/Conditions.lua
 Util/Spells.lua
 Util/Items.lua

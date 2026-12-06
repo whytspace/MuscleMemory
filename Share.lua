@@ -12,6 +12,11 @@ MM:RegisterModule("Share", Share)
 Share.FORMAT_VERSION = 2
 local PREFIX_PATTERN = "^!MM:(%d+)!"
 
+-- Which client an export comes from: spell, item and spec ids differ between retail and WoW Forever.
+local function clientName()
+  return MM.Specs.IsForever() and "forever" or "retail"
+end
+
 -- Shared with Diagnostics, which encodes its debug reports through the same
 -- LibSerialize -> LibDeflate pipeline.
 function Share.Libs()
@@ -89,6 +94,7 @@ function Share:BuildPackage(profileId, selection)
   local package = {
     version = self.FORMAT_VERSION,
     schemaVersion = MM.SCHEMA_VERSION,
+    client = clientName(),
     profileName = profile.name,
     layers = {},
     actions = {},
@@ -183,6 +189,10 @@ function Share:Decode(text)
 
   if type(package.schemaVersion) ~= "number" or package.schemaVersion > MM.SCHEMA_VERSION then
     return nil, "this export needs a newer Muscle Memory version"
+  end
+  -- Exports from before the client marker all come from retail.
+  if (package.client or "retail") ~= clientName() then
+    return nil, package.client == "forever" and "this export is from WoW Forever" or "this export is from retail WoW"
   end
   if tonumber(version) < 2 then
     upgradeToV2(package)

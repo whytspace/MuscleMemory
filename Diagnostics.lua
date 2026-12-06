@@ -259,23 +259,23 @@ local function captureMacros(report)
       body = macro.body,
     }
   end
+  local accountLimit, characterLimit = MM.Macros.Limits()
   report.macros = {
-    accountLimit = MAX_ACCOUNT_MACROS or 120,
-    characterLimit = MAX_CHARACTER_MACROS or 30,
+    accountLimit = accountLimit,
+    characterLimit = characterLimit,
     list = list,
   }
 end
 
 -- The same character facts Conditions.Match consults.
 local function captureCharacter(report)
-  local specIndex = GetSpecialization and GetSpecialization() or nil
   report.character = {
     class = select(2, UnitClass("player")),
     race = select(2, UnitRace("player")),
     faction = UnitFactionGroup and UnitFactionGroup("player") or nil,
     level = UnitLevel and UnitLevel("player") or nil,
-    specId = specIndex and GetSpecializationInfo and GetSpecializationInfo(specIndex) or nil,
-    role = specIndex and GetSpecializationRole and GetSpecializationRole(specIndex) or nil,
+    specId = MM.Specs.Current(),
+    role = MM.Specs.CurrentRole(),
   }
 end
 

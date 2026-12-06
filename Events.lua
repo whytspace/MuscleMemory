@@ -92,6 +92,8 @@ local function warmAndReevaluate()
 end
 handlers.ACTIVE_PLAYER_SPECIALIZATION_CHANGED = warmAndReevaluate
 handlers.SPELLS_CHANGED = reevaluateProfile
+-- Spending talent points can change a WoW Forever character's spec (its main talent tree).
+handlers.TRAIT_CONFIG_UPDATED = reevaluateProfile
 -- Professions stream in like spells do, and an empty GetProfessions reads the
 -- same whether they haven't arrived or the character has none — so there is
 -- nothing to wait for, only this event to restart the delay on.

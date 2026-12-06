@@ -124,36 +124,6 @@ local function professionOptions(conditions)
   return options
 end
 
--- The player's current class specs, used when no class condition narrows the list.
-local function playerSpecs()
-  local specs = {}
-  if not GetNumSpecializations then
-    return specs
-  end
-  for index = 1, GetNumSpecializations() do
-    local id, name = GetSpecializationInfo(index)
-    if id then
-      specs[#specs + 1] = { token = id, name = name or string.format(L["Spec %s"], index) }
-    end
-  end
-  return specs
-end
-
--- Any class's specs by classID, via the class-agnostic spec APIs.
-local function classSpecs(classId)
-  local specs = {}
-  if not (classId and GetNumSpecializationsForClassID and GetSpecializationInfoForClassID) then
-    return specs
-  end
-  for index = 1, GetNumSpecializationsForClassID(classId) or 0 do
-    local id, name = GetSpecializationInfoForClassID(classId, index)
-    if id then
-      specs[#specs + 1] = { token = id, name = name or string.format(L["Spec %s"], index) }
-    end
-  end
-  return specs
-end
-
 -- The curated race list plus the player's own race (with its real token straight
 -- from the API), so the character you're configuring is always selectable even
 -- if it predates this list.
@@ -200,7 +170,7 @@ local function className(class)
   return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class.token]) or class.name
 end
 
--- Spec names arrive localized from GetSpecializationInfo*, so they need no lookup.
+-- Spec names arrive localized from the client (MM.Specs), so they need no lookup.
 local function optionName(field, option)
   local client
   if field == "classes" then
@@ -244,10 +214,10 @@ local function specOptions(conditions)
 
   local options = {}
   if #selected == 0 then
-    options = playerSpecs()
+    options = MM.Specs.ForPlayer()
   else
     for _, class in ipairs(selected) do
-      for _, spec in ipairs(classSpecs(class.id)) do
+      for _, spec in ipairs(MM.Specs.ForClass(class.id)) do
         if #selected > 1 then
           spec.name = string.format("%s (%s)", spec.name, className(class))
         end
@@ -263,10 +233,7 @@ local function specOptions(conditions)
   for _, token in ipairs(conditions.specs or {}) do
     if not seen[token] then
       seen[token] = true
-      local name
-      if GetSpecializationInfoByID then
-        name = select(2, GetSpecializationInfoByID(token))
-      end
+      local name = MM.Specs.Name(token)
       options[#options + 1] = { token = token, name = name or string.format(L["Spec %s"], tostring(token)) }
     end
   end
@@ -418,7 +385,9 @@ function ConditionsEditor:Build(parent, conditions, editable, onChange, width)
   if #specs > 0 then
     sections[#sections + 1] = { title = "Specialization", field = "specs", options = specs }
   end
-  sections[#sections + 1] = { title = "Role", field = "roles", options = ROLES }
+  if MM.Specs.HasRoles() then
+    sections[#sections + 1] = { title = "Role", field = "roles", options = ROLES }
+  end
   sections[#sections + 1] = { title = "Faction", field = "factions", options = FACTIONS }
   sections[#sections + 1] = { title = "Race", field = "races", options = raceOptions() }
   sections[#sections + 1] = { title = "Profession", field = "professions", options = professionOptions(conditions) }

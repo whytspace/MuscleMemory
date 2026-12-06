@@ -221,9 +221,10 @@ function Applier:DescribeMacroShortfall(plan)
   end
 
   local globalCount, characterCount = GetNumMacros()
+  local accountLimit, characterLimit = MM.Macros.Limits()
   local free = {
-    global = math.max(0, (MAX_ACCOUNT_MACROS or 120) - (globalCount or 0)),
-    character = math.max(0, (MAX_CHARACTER_MACROS or 30) - (characterCount or 0)),
+    global = math.max(0, accountLimit - (globalCount or 0)),
+    character = math.max(0, characterLimit - (characterCount or 0)),
   }
   for _, scope in ipairs({ "global", "character" }) do
     if needed[scope] > free[scope] then

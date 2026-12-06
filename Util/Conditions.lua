@@ -12,28 +12,6 @@ local function currentClass()
   return select(2, UnitClass("player"))
 end
 
-local function currentSpec()
-  if not GetSpecialization then
-    return nil
-  end
-  local index = GetSpecialization()
-  if not index then
-    return nil
-  end
-  return GetSpecializationInfo and GetSpecializationInfo(index) or nil
-end
-
-local function currentRole()
-  if not GetSpecialization then
-    return nil
-  end
-  local index = GetSpecialization()
-  if not index then
-    return nil
-  end
-  return GetSpecializationRole and GetSpecializationRole(index) or nil
-end
-
 local function currentRace()
   return select(2, UnitRace("player"))
 end
@@ -108,10 +86,10 @@ function Conditions.Match(conditions)
   if not dimensionOk(conditions.classes, currentClass()) then
     return false
   end
-  if not dimensionOk(conditions.specs, currentSpec()) then
+  if not dimensionOk(conditions.specs, MM.Specs.Current()) then
     return false
   end
-  if not dimensionOk(conditions.roles, currentRole()) then
+  if not dimensionOk(conditions.roles, MM.Specs.CurrentRole()) then
     return false
   end
   if not dimensionOk(conditions.factions, currentFaction()) then

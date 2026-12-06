@@ -155,7 +155,7 @@ local function openMacroFrame(name, handle)
         -- SelectMacro wants the position within the current tab, not the absolute
         -- macro index. Character macros are offset by MAX_ACCOUNT_MACROS, so map
         -- the absolute index back to its tab-relative position.
-        local accountMacros = MAX_ACCOUNT_MACROS or 120
+        local accountMacros = MM.Macros.Limits()
         local tabIndex = macroIndex > accountMacros and (macroIndex - accountMacros) or macroIndex
         MacroFrame:SelectMacro(tabIndex)
         if MacroFrame.Update then

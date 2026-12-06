@@ -54,11 +54,11 @@ function Items.GetCount(itemId)
 end
 
 function Items.IsEquipped(itemId)
-  if not itemId or not IsEquippedItem then
+  if not itemId or not (C_Item and C_Item.IsEquippedItem) then
     return false
   end
 
-  return IsEquippedItem(itemId) == true
+  return C_Item.IsEquippedItem(itemId) == true
 end
 
 -- A learned toy lives in the Toy Box, not the bags, so GetItemCount reports 0.

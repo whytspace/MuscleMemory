@@ -112,8 +112,8 @@ function M.stubs(report)
   local macros = report.macros or {}
   world.macroLimit = macros.accountLimit or world.macroLimit
   world.charMacroLimit = macros.characterLimit or world.charMacroLimit
-  stubs.globals.MAX_ACCOUNT_MACROS = world.macroLimit
-  stubs.globals.MAX_CHARACTER_MACROS = world.charMacroLimit
+  stubs.globals.Constants.MacroConsts.MAX_ACCOUNT_MACROS = world.macroLimit
+  stubs.globals.Constants.MacroConsts.MAX_CHARACTER_MACROS = world.charMacroLimit
   -- Client macro indices are contiguous per scope, so index math is safe.
   for _, macro in ipairs(macros.list or {}) do
     local entry = { name = macro.name, icon = macro.icon, selectedIcon = macro.selectedIcon, body = macro.body }

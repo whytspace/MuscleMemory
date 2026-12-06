@@ -138,6 +138,28 @@ describe("Share", function()
       assert.equals("action", decoded.layers[1].layer.slots[1].type)
     end)
 
+    it("rejects an export from the other client", function()
+      local profileId = seedContent()
+      local text = MM.Share:Encode(MM.Share:BuildPackage(profileId))
+
+      local forever, _, env = addon.fresh()
+      env.WOW_PROJECT_ID, env.WOW_PROJECT_CAMELOT = 18, 18
+      local decoded, reason = forever.Share:Decode(text)
+      assert.is_nil(decoded)
+      assert.equals("this export is from retail WoW", reason)
+
+      local foreverText = forever.Share:Encode(forever.Share:BuildPackage(forever.DB:GetActiveProfileId()))
+      decoded, reason = MM.Share:Decode(foreverText)
+      assert.is_nil(decoded)
+      assert.equals("this export is from WoW Forever", reason)
+    end)
+
+    it("reads an export without a client marker as retail", function()
+      local package = MM.Share:BuildPackage(seedContent())
+      package.client = nil
+      assert.is_table(MM.Share:Decode(MM.Share:Encode(package)))
+    end)
+
     it("rejects strings that are not exports", function()
       local decoded, reason = MM.Share:Decode("hello there")
       assert.is_nil(decoded)

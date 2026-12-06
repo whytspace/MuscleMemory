@@ -21,6 +21,7 @@ To load edits in WoW, symlink the repo into the AddOns folder:
 ```sh
 git config core.fileMode false
 ln -s "$PWD" "/Applications/Games/World of Warcraft/_retail_/Interface/AddOns/MuscleMemory"
+ln -s "$PWD" "/Applications/Games/World of Warcraft/_forever_/Interface/AddOns/MuscleMemory"
 ```
 
 The Git setting is local to this clone and prevents WoW's permission updates from appearing as executable-bit changes.
@@ -39,7 +40,7 @@ Keep entries short and to the point — one or two sentences per entry, describi
 
 ## Project rules
 
-- Support current retail WoW only.
+- Support current retail WoW and WoW Forever. On Forever a spec is a talent tree (`Util/Specs.lua`), and there are no roles.
 - Expose capabilities through the public API rather than slash commands. `/mm` stays a deliberately tiny set: open, `preview`, `apply`, `debug` (plus the undocumented maintainer tool `/mm shot`).
 - Keep decisions DRY: when several paths answer the same question, extract one shared function all of them consume instead of parallel near-copies (e.g. `Applier:ClassifyEntry` drives preview, apply, and `api.preview`).
 - Use `WowScrollBox`, `MinimalScrollBar`, `MenuUtil`, and `TabSystem`. Avoid legacy UI systems.

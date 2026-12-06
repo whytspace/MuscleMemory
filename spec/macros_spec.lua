@@ -385,6 +385,17 @@ describe("Macros", function()
       assert.is_nil(macro)
       assert.matches("full", reason)
     end)
+
+    it("takes the character macro limit from the client", function()
+      stubs.world.charMacroLimit = 18
+      stubs.globals.Constants.MacroConsts.MAX_CHARACTER_MACROS = 18
+      for index = 1, 18 do
+        stubs:addCharacterMacro({ name = "M" .. index, body = "/cast " .. index })
+      end
+      local macro, reason = MM.Macros.EnsureMacro(nil, "Kick", "/use Kick")
+      assert.is_nil(macro)
+      assert.matches("full", reason)
+    end)
   end)
 
   describe("WouldUpdate", function()

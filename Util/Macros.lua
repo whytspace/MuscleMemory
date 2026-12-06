@@ -21,8 +21,13 @@ function Macros.HashBody(body)
   return hashString(body)
 end
 
+-- The client's account and character macro limits.
+function Macros.Limits()
+  return Constants.MacroConsts.MAX_ACCOUNT_MACROS, Constants.MacroConsts.MAX_CHARACTER_MACROS
+end
+
 function Macros.GetMacroScope(index, globalCount)
-  local maxAccount = MAX_ACCOUNT_MACROS or 120
+  local maxAccount = Macros.Limits()
   if index <= globalCount or index <= maxAccount then
     return "global"
   end
@@ -53,7 +58,7 @@ function Macros.Scan()
     end
   end
 
-  local firstCharacterIndex = (MAX_ACCOUNT_MACROS or 120) + 1
+  local firstCharacterIndex = Macros.Limits() + 1
   for offset = 0, characterCount - 1 do
     local index = firstCharacterIndex + offset
     local name, icon, body = GetMacroInfo(index)
@@ -379,7 +384,7 @@ function Macros.Create(name, body)
     return nil, "macro API unavailable"
   end
   local _, characterCount = GetNumMacros()
-  if (characterCount or 0) >= (MAX_CHARACTER_MACROS or 30) then
+  if (characterCount or 0) >= select(2, Macros.Limits()) then
     return nil, "character macro slots are full"
   end
   local index = CreateMacro(name, MM.MACRO_DYNAMIC_ICON, body, true)
@@ -416,10 +421,11 @@ function Macros.RestoreUserMacro(restore)
 
   local globalCount, characterCount = GetNumMacros()
   local perCharacter = restore.scope ~= "global"
-  if perCharacter and (characterCount or 0) >= (MAX_CHARACTER_MACROS or 30) then
+  local accountLimit, characterLimit = Macros.Limits()
+  if perCharacter and (characterCount or 0) >= characterLimit then
     return nil, "character macro slots are full"
   end
-  if not perCharacter and (globalCount or 0) >= (MAX_ACCOUNT_MACROS or 120) then
+  if not perCharacter and (globalCount or 0) >= accountLimit then
     return nil, "account macro slots are full"
   end
 

@@ -4,6 +4,9 @@ All notable player-facing changes are recorded here.
 
 ## Unreleased
 
+- **[New]** Muscle Memory now runs in **WoW Forever**.
+- **[New]** On WoW Forever, the specialization condition matches the talent tree you spent the most points in.
+- **[Change]** Exports from retail and WoW Forever can only be imported into the same game.
 - **[Change]** Updated for patch 12.1.7.
 
 ## 0.19.0 - 2026-10-27

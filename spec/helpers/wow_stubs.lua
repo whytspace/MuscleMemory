@@ -37,13 +37,33 @@ end
 -- Where GetProfessions puts each secondary; everything else fills slots 1-2.
 local SECONDARY_PROFESSION_SLOT = { [794] = 3, [356] = 4, [185] = 5 }
 
+local CLASS_IDS = {
+  WARRIOR = 1,
+  PALADIN = 2,
+  HUNTER = 3,
+  ROGUE = 4,
+  PRIEST = 5,
+  DEATHKNIGHT = 6,
+  SHAMAN = 7,
+  MAGE = 8,
+  WARLOCK = 9,
+  MONK = 10,
+  DRUID = 11,
+  DEMONHUNTER = 12,
+  EVOKER = 13,
+}
+
 function Stubs.new()
   local world = {
     playerName = "Tester",
     realm = "TestRealm",
     class = "MAGE", -- the classFile UnitClass returns as its 2nd value
-    specId = nil, -- GetSpecializationInfo's id for the active spec
+    specId = nil, -- C_SpecializationInfo.GetSpecializationInfo's id for the active spec
     role = "DAMAGER",
+    classSpecs = {}, -- [classId] = 1-based list of { id, name }, retail's specs per class
+    forever = false, -- answer spec questions the way WoW Forever does
+    classTrees = {}, -- Forever: [classId] = list of { groupID, displayName, orderIndex }
+    treePoints = {}, -- Forever: [groupID] = talent points spent in that tree
     level = 70,
     faction = "Alliance",
     race = "Gnome", -- the raceFile UnitRace returns as its 2nd value
@@ -99,7 +119,7 @@ function Stubs.new()
       if unit ~= "player" then
         return nil
       end
-      return world.class, world.class
+      return world.class, world.class, CLASS_IDS[world.class]
     end,
     UnitRace = function(unit)
       if unit ~= "player" then
@@ -113,15 +133,73 @@ function Stubs.new()
     UnitFactionGroup = function(unit)
       return unit == "player" and world.faction or nil
     end,
-    GetSpecialization = function()
-      return world.specId and 1 or nil
+    GetNumClasses = function()
+      return 13
     end,
-    GetSpecializationInfo = function()
-      return world.specId
+    C_SpecializationInfo = {
+      GetSpecialization = function()
+        return world.specId and 1 or nil
+      end,
+      GetSpecializationInfo = function()
+        return world.specId, nil, nil, nil, world.role
+      end,
+      GetNumSpecializationsForClassID = function(classId)
+        return #(world.classSpecs[classId] or {})
+      end,
+      GetActiveSpecGroup = function()
+        return 1
+      end,
+      GetCombatConfigIDForSpecGroup = function()
+        return 1
+      end,
+    },
+    -- Forever has one spec per class (here 1000 + classId) whose trait tree id is the classId.
+    GetSpecializationInfoForClassID = function(classId, index)
+      if world.forever then
+        return index == 1 and world.classTrees[classId] and 1000 + classId or nil
+      end
+      local spec = (world.classSpecs[classId] or {})[index]
+      return spec and spec.id, spec and spec.name
     end,
-    GetSpecializationRole = function()
-      return world.role
+    GetSpecializationInfoByID = function(id)
+      for _, specs in pairs(world.classSpecs) do
+        for _, spec in ipairs(specs) do
+          if spec.id == id then
+            return spec.id, spec.name
+          end
+        end
+      end
+      return nil
     end,
+    C_ClassTalents = {
+      GetTraitTreeForSpec = function(specId)
+        return world.classTrees[specId - 1000] and specId - 1000 or nil
+      end,
+    },
+    C_Traits = {
+      GetConfigInfo = function()
+        return { treeIDs = { CLASS_IDS[world.class] } }
+      end,
+      GetGroupDisplayInfoByTreeID = function(treeId)
+        local groups = {}
+        for _, group in ipairs(world.classTrees[treeId] or {}) do
+          groups[#groups + 1] =
+            { groupID = group.groupID, displayName = group.displayName, orderIndex = group.orderIndex }
+        end
+        return groups
+      end,
+      -- Like the client, only trees with points spent are listed.
+      GetGroupCurrencyInfo = function(_, groupIds)
+        local infos = {}
+        for _, groupId in ipairs(groupIds) do
+          local spent = world.treePoints[groupId] or 0
+          if spent > 0 then
+            infos[#infos + 1] = { traitNodeGroupID = groupId, currencyInfos = { { spent = spent } } }
+          end
+        end
+        return infos
+      end,
+    },
 
     -- Real WoW answers in five fixed slots -- prof1, prof2, archaeology,
     -- fishing, cooking -- and leaves the unlearned ones nil, so a cooking-only
@@ -206,6 +284,10 @@ function Stubs.new()
 
     -- Items ----------------------------------------------------------------
     C_Item = {
+      IsEquippedItem = function(id)
+        local item = world.items[id]
+        return item ~= nil and item.equipped == true
+      end,
       GetItemInfo = function(id)
         local item = world.items[id]
         if not item then
@@ -254,10 +336,6 @@ function Stubs.new()
         return { lines = lines }
       end,
     },
-    IsEquippedItem = function(id)
-      local item = world.items[id]
-      return item ~= nil and item.equipped == true
-    end,
     PlayerHasToy = function(id)
       local item = world.items[id]
       return item ~= nil and item.isToy == true
@@ -402,8 +480,12 @@ function Stubs.new()
     },
 
     -- Macros ---------------------------------------------------------------
-    MAX_ACCOUNT_MACROS = world.macroLimit,
-    MAX_CHARACTER_MACROS = world.charMacroLimit,
+    Constants = {
+      MacroConsts = {
+        MAX_ACCOUNT_MACROS = world.macroLimit,
+        MAX_CHARACTER_MACROS = world.charMacroLimit,
+      },
+    },
     GetNumMacros = function()
       return #world.globalMacros, #world.charMacros
     end,
