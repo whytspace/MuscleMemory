@@ -1,7 +1,7 @@
 local ADDON_NAME, MM = ...
 
 -- Shared condition evaluation for smartAction candidates and layers. A `conditions`
--- table carries optional dimensions — classes / specs / roles / factions / races /
+-- table carries optional dimensions — classes / specs / specGroups / roles / factions / races /
 -- professions (lists) and levelMin / levelMax — and every present, non-empty
 -- dimension must match the current character. Absent dimensions don't restrict, so
 -- an empty (or nil) table always matches.
@@ -86,6 +86,9 @@ function Conditions.Match(conditions)
   if not dimensionOk(conditions.specs, MM.Specs.Current()) then
     return false
   end
+  if not dimensionOk(conditions.specGroups, MM.Specs.CurrentGroup()) then
+    return false
+  end
   if not dimensionOk(conditions.roles, MM.Specs.CurrentRole()) then
     return false
   end
@@ -118,7 +121,7 @@ function Conditions.Any(conditions)
   if not conditions then
     return false
   end
-  for _, key in ipairs({ "classes", "specs", "roles", "factions", "races", "professions" }) do
+  for _, key in ipairs({ "classes", "specs", "specGroups", "roles", "factions", "races", "professions" }) do
     local list = conditions[key]
     if list and #list > 0 then
       return true

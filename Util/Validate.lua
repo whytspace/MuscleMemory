@@ -24,7 +24,7 @@ local ASSIGNMENT_TYPES = {
 }
 
 local CONDITION_LISTS =
-  { classes = true, specs = true, roles = true, factions = true, races = true, professions = true }
+  { classes = true, specs = true, specGroups = true, roles = true, factions = true, races = true, professions = true }
 
 function Validate.Conditions(conditions)
   if conditions == nil then

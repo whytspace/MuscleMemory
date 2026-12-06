@@ -258,6 +258,9 @@ MM.Locales.frFR = {
   -- Conditions editor ---------------------------------------------------------------
   ["Class"] = "Classe",
   ["Specialization"] = "Spécialisation",
+  ["Talent Set"] = "Jeu de talents",
+  ["Primary"] = "Principale",
+  ["Secondary"] = "Secondaire",
   ["Role"] = "Rôle",
   ["Faction"] = "Faction",
   ["Race"] = "Race",

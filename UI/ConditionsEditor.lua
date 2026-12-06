@@ -35,6 +35,12 @@ local ROLES = {
   { token = "DAMAGER", name = "DPS" },
 }
 
+-- Forever's two talent sets, by spec group.
+local SPEC_GROUPS = {
+  { token = 1, name = "Primary" },
+  { token = 2, name = "Secondary" },
+}
+
 local FACTIONS = {
   { token = "Alliance", name = "Alliance" },
   { token = "Horde", name = "Horde" },
@@ -168,6 +174,8 @@ local function optionName(field, option)
   local client
   if field == "classes" then
     client = LOCALIZED_CLASS_NAMES_MALE[option.token]
+  elseif field == "specGroups" then
+    client = option.token == 1 and L["Primary"] or L["Secondary"]
   elseif field == "roles" then
     client = _G[ROLE_GLOBAL[option.token] or ""]
   elseif field == "factions" then
@@ -374,6 +382,9 @@ function ConditionsEditor:Build(parent, conditions, editable, onChange, width)
   local sections = {
     { title = "Class", field = "classes", options = CLASSES },
   }
+  if MM.Specs.HasGroups() then
+    sections[#sections + 1] = { title = "Talent Set", field = "specGroups", options = SPEC_GROUPS }
+  end
   local specs = specOptions(conditions)
   if #specs > 0 then
     sections[#sections + 1] = { title = "Specialization", field = "specs", options = specs }

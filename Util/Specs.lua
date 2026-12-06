@@ -56,6 +56,15 @@ function Specs.Current()
   return index and (C_SpecializationInfo.GetSpecializationInfo(index)) or nil
 end
 
+-- Forever: the active talent set (dual specialization), 1 primary or 2 secondary. Retail has none.
+function Specs.HasGroups()
+  return Specs.IsForever()
+end
+
+function Specs.CurrentGroup()
+  return Specs.HasGroups() and C_SpecializationInfo.GetActiveSpecGroup() or nil
+end
+
 -- Forever reports every class as a damage dealer, so it has no role to match.
 function Specs.HasRoles()
   return not Specs.IsForever()

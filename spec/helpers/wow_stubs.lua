@@ -64,6 +64,7 @@ function Stubs.new()
     forever = false, -- answer spec questions the way WoW Forever does
     classTrees = {}, -- Forever: [classId] = list of { groupID, displayName, orderIndex }
     treePoints = {}, -- Forever: [groupID] = talent points spent in that tree
+    specGroup = 1, -- Forever: the active talent set, 1 primary or 2 secondary
     level = 70,
     faction = "Alliance",
     race = "Gnome", -- the raceFile UnitRace returns as its 2nd value
@@ -153,7 +154,7 @@ function Stubs.new()
         return #(world.classSpecs[classId] or {})
       end,
       GetActiveSpecGroup = function()
-        return 1
+        return world.specGroup
       end,
       GetCombatConfigIDForSpecGroup = function()
         return 1

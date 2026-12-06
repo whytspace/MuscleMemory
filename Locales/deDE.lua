@@ -254,6 +254,9 @@ MM.Locales.deDE = {
   -- Conditions editor ---------------------------------------------------------------
   ["Class"] = "Klasse",
   ["Specialization"] = "Spezialisierung",
+  ["Talent Set"] = "Talentset",
+  ["Primary"] = "Primär",
+  ["Secondary"] = "Sekundär",
   ["Role"] = "Rolle",
   ["Faction"] = "Fraktion",
   ["Race"] = "Volk",
