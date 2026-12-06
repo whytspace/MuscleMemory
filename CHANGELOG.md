@@ -4,6 +4,8 @@ All notable player-facing changes are recorded here.
 
 ## Unreleased
 
+## v20 - 2026-12-06
+
 - **[New]** Muscle Memory now runs in **WoW Forever**.
 - **[New]** On WoW Forever, the specialization condition matches the talent tree you spent the most points in.
 - **[New]** On WoW Forever, a spell slot can follow your highest rank, stay a set number of ranks below it, or keep one rank (Slot Editor → **Rank**).
