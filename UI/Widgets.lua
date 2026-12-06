@@ -767,11 +767,11 @@ Widgets.decorateRow = decorateRow
 -- Callers hide the tooltip themselves on leave.
 function Widgets.SetActionTooltip(owner, kind, id, fallbackText, anchor)
   GameTooltip:SetOwner(owner, anchor or "ANCHOR_RIGHT")
-  if kind == "item" and id and GameTooltip.SetItemByID then
+  if kind == "item" and id then
     GameTooltip:SetItemByID(id)
-  elseif kind == "spell" and id and GameTooltip.SetSpellByID then
+  elseif kind == "spell" and id then
     GameTooltip:SetSpellByID(id)
-  elseif kind == "mount" and id and GameTooltip.SetSpellByID then
+  elseif kind == "mount" and id then
     local info = MM.Mounts.GetInfo(id)
     GameTooltip:SetSpellByID(info and info.spellId or id)
   elseif fallbackText then
@@ -878,7 +878,7 @@ function Widgets.DropZone(labelText)
   overlay.label:SetPoint("CENTER")
 
   local function drop(self)
-    if self.active and self.onDrop and GetCursorInfo and GetCursorInfo() then
+    if self.active and self.onDrop and GetCursorInfo() then
       self.onDrop()
     end
   end
@@ -886,7 +886,7 @@ function Widgets.DropZone(labelText)
   overlay:SetScript("OnMouseUp", drop)
 
   function overlay:Refresh()
-    local cursorType = GetCursorInfo and GetCursorInfo()
+    local cursorType = GetCursorInfo()
     local parent = self:GetParent()
     local show = self.active and cursorType and PINNABLE[cursorType] and parent and parent:IsVisible()
     self:SetShown(show and true or false)

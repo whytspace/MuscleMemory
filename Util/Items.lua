@@ -8,31 +8,16 @@ function Items.GetInfo(itemId)
     return nil
   end
 
-  if C_Item and C_Item.GetItemInfo then
-    local name, link, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(itemId)
-    if name then
-      return {
-        id = itemId,
-        name = name,
-        link = link,
-        icon = icon,
-      }
-    end
+  local name, link, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(itemId)
+  if not name then
+    return nil
   end
-
-  if GetItemInfo then
-    local name, link, _, _, _, _, _, _, _, icon = GetItemInfo(itemId)
-    if name then
-      return {
-        id = itemId,
-        name = name,
-        link = link,
-        icon = icon,
-      }
-    end
-  end
-
-  return nil
+  return {
+    id = itemId,
+    name = name,
+    link = link,
+    icon = icon,
+  }
 end
 
 function Items.GetCount(itemId)
@@ -42,29 +27,17 @@ function Items.GetCount(itemId)
 
   -- Bags only: bank and reagent-bank items can't be used or dragged to a bar
   -- until withdrawn, so they don't count as available.
-  if C_Item and C_Item.GetItemCount then
-    return C_Item.GetItemCount(itemId, false, false, false) or 0
-  end
-
-  if GetItemCount then
-    return GetItemCount(itemId, false, true) or 0
-  end
-
-  return 0
+  return C_Item.GetItemCount(itemId, false, false, false) or 0
 end
 
 function Items.IsEquipped(itemId)
-  if not itemId or not (C_Item and C_Item.IsEquippedItem) then
-    return false
-  end
-
-  return C_Item.IsEquippedItem(itemId) == true
+  return itemId ~= nil and C_Item.IsEquippedItem(itemId) == true
 end
 
 -- A learned toy lives in the Toy Box, not the bags, so GetItemCount reports 0.
 -- PlayerHasToy answers ownership for those.
 function Items.IsToy(itemId)
-  return itemId ~= nil and PlayerHasToy ~= nil and PlayerHasToy(itemId) == true
+  return itemId ~= nil and PlayerHasToy(itemId) == true
 end
 
 function Items.IsOwned(itemId)
@@ -78,22 +51,14 @@ local function isRequirementRed(r, g, b)
 end
 
 -- Scan the item's tooltip for an unmet (red) requirement line. Returns true if
--- one is found, false if the tooltip is clean, or nil if the tooltip data isn't
--- available (no C_TooltipInfo, or the item isn't cached yet).
+-- one is found, false if the tooltip is clean, or nil if the item isn't cached yet.
 local function tooltipHasUnmetRequirement(itemId)
-  if not (C_TooltipInfo and C_TooltipInfo.GetItemByID) then
-    return nil
-  end
-
   local data = C_TooltipInfo.GetItemByID(itemId)
   if not data or not data.lines then
     return nil
   end
 
   for _, line in ipairs(data.lines) do
-    if TooltipUtil and TooltipUtil.SurfaceArgs then
-      TooltipUtil.SurfaceArgs(line)
-    end
     local color = line.leftColor
     if color and color.GetRGB and isRequirementRed(color:GetRGB()) then
       return true
@@ -114,14 +79,11 @@ function Items.IsUsable(itemId)
 
   -- Toys must be learned to place; an unlearned toy (GetToyInfo knows it anyway)
   -- falls through. A learned toy defers to the Toy Box's own usability answer.
-  if C_ToyBox and C_ToyBox.GetToyInfo and C_ToyBox.GetToyInfo(itemId) then
-    if not (PlayerHasToy and PlayerHasToy(itemId)) then
+  if C_ToyBox.GetToyInfo(itemId) then
+    if not PlayerHasToy(itemId) then
       return false
     end
-    if C_ToyBox.IsToyUsable then
-      return C_ToyBox.IsToyUsable(itemId) ~= false
-    end
-    return true
+    return C_ToyBox.IsToyUsable(itemId) ~= false
   end
 
   return tooltipHasUnmetRequirement(itemId) ~= true
@@ -143,20 +105,10 @@ end
 
 function Items.Pickup(itemId)
   -- A learned toy can't be picked up as a bag item; the Toy Box has its own pickup.
-  if Items.IsToy(itemId) and C_ToyBox and C_ToyBox.PickupToyBoxItem then
+  if Items.IsToy(itemId) then
     C_ToyBox.PickupToyBoxItem(itemId)
-    return true
-  end
-
-  if C_Item and C_Item.PickupItem then
+  else
     C_Item.PickupItem(itemId)
-    return true
   end
-
-  if PickupItem then
-    PickupItem(itemId)
-    return true
-  end
-
-  return false
+  return true
 end

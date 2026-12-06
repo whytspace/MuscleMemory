@@ -21,7 +21,7 @@ function Mounts.GetInfo(mountId)
     }
   end
 
-  if not mountId or not C_MountJournal or not C_MountJournal.GetMountInfoByID then
+  if not mountId then
     return nil
   end
 
@@ -30,7 +30,7 @@ function Mounts.GetInfo(mountId)
     -- A captured mount keeps whatever id the action bar reported, and a
     -- companion/MOUNT slot reports the mount's summon spellID, not a journal
     -- mountID. Map that spell back to its mount and resolve from there.
-    local mapped = C_MountJournal.GetMountFromSpell and C_MountJournal.GetMountFromSpell(mountId)
+    local mapped = C_MountJournal.GetMountFromSpell(mountId)
     if mapped and mapped ~= mountId then
       return Mounts.GetInfo(mapped)
     end
@@ -58,11 +58,8 @@ end
 -- summon spell to pick up, so it uses Pickup directly.
 function Mounts.Pickup(mountId)
   if mountId == RANDOM_FAVORITE_ID then
-    if C_MountJournal and C_MountJournal.Pickup then
-      C_MountJournal.Pickup(0)
-      return true
-    end
-    return false
+    C_MountJournal.Pickup(0)
+    return true
   end
 
   local info = Mounts.GetInfo(mountId)

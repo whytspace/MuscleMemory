@@ -908,7 +908,7 @@ end
 
 function DB:GetCharacterKey()
   local name = UnitName("player") or "Unknown"
-  local realm = GetRealmName and GetRealmName() or "Unknown"
+  local realm = GetRealmName()
   return realm .. "-" .. name
 end
 

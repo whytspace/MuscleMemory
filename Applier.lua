@@ -103,7 +103,7 @@ function Applier:ClassifyEntry(entry)
   end
 
   if entry.fallback == "clear" then
-    if HasAction and HasAction(slot) then
+    if HasAction(slot) then
       return "clear"
     end
     return nil
@@ -199,10 +199,6 @@ end
 -- restores that don't fit fail per-slot.
 function Applier:DescribeMacroShortfall(plan)
   local lines = {}
-  if not GetNumMacros then
-    return lines
-  end
-
   local needed = { global = 0, character = 0 }
   local seen = {}
   for slot = 1, MM.MAX_ACTION_SLOT do
@@ -292,11 +288,11 @@ function Applier:PreviewProfile(profileId)
 end
 
 function Applier:CanApply()
-  if InCombatLockdown and InCombatLockdown() then
+  if InCombatLockdown() then
     return false, "combat lockdown"
   end
 
-  if GetCursorInfo and GetCursorInfo() then
+  if GetCursorInfo() then
     return false, "cursor is not empty"
   end
 
@@ -385,7 +381,7 @@ function Applier:ApplyEntry(entry)
     return false, "unsupported resolved action kind " .. tostring(entry.resolved.kind)
   end
 
-  if not pickedUp or not GetCursorInfo or not GetCursorInfo() then
+  if not pickedUp or not GetCursorInfo() then
     ClearCursor()
     return false, "could not pick up action"
   end
@@ -410,7 +406,7 @@ function Applier:ApplyMacroEntry(entry, slot, smartAction, body)
   -- Expose the macro on the resolved action so IsResolvedInSlot recognises it.
   entry.resolved.macro = macro
 
-  if not MM.Macros.Pickup(macro) or not GetCursorInfo or not GetCursorInfo() then
+  if not MM.Macros.Pickup(macro) or not GetCursorInfo() then
     ClearCursor()
     return false, "could not pick up macro"
   end

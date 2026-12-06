@@ -17,7 +17,7 @@ local function currentRace()
 end
 
 local function currentFaction()
-  return UnitFactionGroup and UnitFactionGroup("player") or nil
+  return UnitFactionGroup("player")
 end
 
 -- GetProfessions answers in five fixed positions (two primaries, archaeology,
@@ -32,9 +32,6 @@ local PROFESSION_SKILL_LINE = 7
 
 local function knownProfessions()
   local known = {}
-  if not (GetProfessions and GetProfessionInfo) then
-    return known
-  end
   local slots = { GetProfessions() }
   for slot = 1, PROFESSION_SLOTS do
     local index = slots[slot]
@@ -102,7 +99,7 @@ function Conditions.Match(conditions)
     return false
   end
 
-  local level = UnitLevel and UnitLevel("player")
+  local level = UnitLevel("player")
   if level then
     if conditions.levelMin and level < conditions.levelMin then
       return false

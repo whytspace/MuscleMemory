@@ -18,7 +18,7 @@ end
 -- and we're not in combat. Shared by game events and the in-game profile switch,
 -- so both behave the same. (Slash commands deliberately don't prompt.)
 function Events:PromptApplyIfChanged()
-  if InCombatLockdown and InCombatLockdown() then
+  if InCombatLockdown() then
     return
   end
   if not MM.Applier:HasUnappliedChanges() then
@@ -71,10 +71,6 @@ local reevaluateGen = 0
 local loadingScreen = false
 
 local function reevaluateProfile()
-  if not C_Timer then
-    promptUnlessSilenced()
-    return
-  end
   reevaluateGen = reevaluateGen + 1
   local gen = reevaluateGen
   C_Timer.After(REEVALUATE_DELAY, function()
@@ -117,10 +113,6 @@ local SYNC_MACROS_DELAY = 1.0
 local syncMacrosGen = 0
 
 handlers.UPDATE_MACROS = function()
-  if not C_Timer then
-    MM.Capture:HealMacroSnapshots()
-    return
-  end
   syncMacrosGen = syncMacrosGen + 1
   local gen = syncMacrosGen
   C_Timer.After(SYNC_MACROS_DELAY, function()

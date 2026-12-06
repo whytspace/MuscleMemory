@@ -112,6 +112,10 @@ function Stubs.new()
       return "enUS"
     end,
 
+    GetBuildInfo = function()
+      return "12.1.7", "1", "Dec 1 2026", 120107
+    end,
+    date = os.date,
     GetRealmName = function()
       return world.realm
     end,
@@ -241,6 +245,16 @@ function Stubs.new()
       local spell = world.spells[id]
       return spell ~= nil and spell.known == true
     end,
+    -- Player spells answer through IsPlayerSpell here; these two only report pet spells.
+    IsSpellKnown = function(id, isPet)
+      local spell = world.spells[id]
+      return isPet == true and spell ~= nil and spell.petKnown == true
+    end,
+    C_AddOns = {
+      GetAddOnMetadata = function()
+        return world.addonVersion
+      end,
+    },
     -- Real WoW maps an override id to its base spell and returns other ids
     -- unchanged (verified in 12.0: FindBaseSpellByID(272678) -> 272651).
     FindBaseSpellByID = function(id)
@@ -313,9 +327,6 @@ function Stubs.new()
     -- Structured tooltip data. An unmet requirement (item.requirement) surfaces as
     -- a red left-colored line, mirroring how the client flags "Requires Engineering"
     -- or a level cap the player fails.
-    TooltipUtil = {
-      SurfaceArgs = function() end,
-    },
     C_TooltipInfo = {
       GetItemByID = function(id)
         local item = world.items[id]
@@ -426,6 +437,9 @@ function Stubs.new()
     -- A single spellbook skill line holding every known flyout, enough to drive
     -- the slot scan in Flyouts.Pickup.
     C_SpellBook = {
+      IsSpellKnown = function()
+        return false
+      end,
       GetNumSpellBookSkillLines = function()
         return 1
       end,

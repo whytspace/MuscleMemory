@@ -120,7 +120,6 @@ read_globals = {
   "StaticPopup_Hide",
   "StaticPopup_Show",
   "STATICPOPUP_NUMDIALOGS",
-  "TooltipUtil",
   "UIParent",
   "UnitClass",
   "UnitFactionGroup",

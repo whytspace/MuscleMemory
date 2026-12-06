@@ -5,16 +5,12 @@ MM.Flyouts = Flyouts
 
 -- Modern retail enums, with the documented literal values as a fallback so the
 -- module still works if the global table isn't populated (e.g. under test).
-local PLAYER_BANK = (Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player) or 0
-local FLYOUT_TYPE = (Enum and Enum.SpellBookItemType and Enum.SpellBookItemType.Flyout) or 4
+local PLAYER_BANK = Enum.SpellBookSpellBank.Player
+local FLYOUT_TYPE = Enum.SpellBookItemType.Flyout
 
 -- GetFlyoutInfo carries no icon, so borrow the icon of the first slot whose
 -- spell we can read — mirrors how the bar button shows a representative spell.
 local function flyoutIcon(flyoutId, numSlots)
-  if not GetFlyoutSlotInfo then
-    return nil
-  end
-
   for slot = 1, numSlots or 0 do
     local spellId = GetFlyoutSlotInfo(flyoutId, slot)
     if spellId then
@@ -29,7 +25,7 @@ local function flyoutIcon(flyoutId, numSlots)
 end
 
 function Flyouts.GetInfo(flyoutId)
-  if not flyoutId or not GetFlyoutInfo then
+  if not flyoutId then
     return nil
   end
 
@@ -55,7 +51,7 @@ end
 -- Flyouts have no pickup-by-id API, so find the spellbook slot that holds this
 -- flyout and pick it up the way the player would from the spellbook.
 function Flyouts.Pickup(flyoutId)
-  if not flyoutId or not C_SpellBook or not C_SpellBook.GetNumSpellBookSkillLines then
+  if not flyoutId then
     return false
   end
 

@@ -34,7 +34,7 @@ Actions.BARS = {
 -- The bars to show for the current character: the standard bars always, plus the
 -- stance/form pages only for classes that shapeshift.
 function Actions.GetGridBars()
-  local hasForms = GetNumShapeshiftForms and GetNumShapeshiftForms() > 0
+  local hasForms = GetNumShapeshiftForms() > 0
   local bars = {}
   for _, bar in ipairs(Actions.BARS) do
     if not bar.stance or hasForms then
@@ -99,7 +99,7 @@ function Actions.IsValidSlot(slot)
 end
 
 function Actions.GetInfo(slot)
-  if not Actions.IsValidSlot(slot) or not GetActionInfo then
+  if not Actions.IsValidSlot(slot) then
     return nil
   end
 
@@ -116,7 +116,7 @@ function Actions.ClearSlot(slot)
     return false, "invalid action slot"
   end
 
-  if HasAction and not HasAction(slot) then
+  if not HasAction(slot) then
     return true
   end
 
@@ -179,9 +179,6 @@ end
 -- bound. Paged slots (Page 2, stance, Skyriding) have no binding of their own,
 -- so they show no key.
 function Actions.GetSlotHotkey(slot)
-  if not GetBindingKey or not GetBindingText then
-    return nil
-  end
   for _, bar in ipairs(Actions.BARS) do
     if bar.binding and slot > bar.base and slot <= bar.base + MM.ACTIONS_PER_BAR then
       local key = GetBindingKey(bar.binding .. (slot - bar.base))
@@ -312,7 +309,7 @@ function Actions.GetLiveActionLabel(slot)
     local i = MM.Items.GetInfo(id)
     return i and i.name or string.format(L["item %s"], tostring(id))
   elseif kind == "macro" then
-    return (GetActionText and GetActionText(slot)) or string.format(L["macro %s"], tostring(id))
+    return GetActionText(slot) or string.format(L["macro %s"], tostring(id))
   elseif kind == "flyout" then
     local f = MM.Flyouts.GetInfo(id)
     return f and f.name or string.format(L["flyout %s"], tostring(id))
@@ -334,7 +331,7 @@ function Actions.GetRawSlotLabel(slot)
     return "no action info"
   end
 
-  local text = GetActionText and GetActionText(slot) or nil
+  local text = GetActionText(slot)
   return string.format(
     "current slot: type=%s id=%s subtype=%s text=%s",
     tostring(info.actionType),
@@ -345,7 +342,7 @@ function Actions.GetRawSlotLabel(slot)
 end
 
 function Actions.GetLiveSlotIcon(slot)
-  if not Actions.IsValidSlot(slot) or not GetActionTexture then
+  if not Actions.IsValidSlot(slot) then
     return nil
   end
 
@@ -458,7 +455,7 @@ local function slotMatches(slot, target)
   end
 
   if target.kind == "empty" then
-    return not (not HasAction or HasAction(slot))
+    return not HasAction(slot)
   end
 
   local info = Actions.GetInfo(slot)
@@ -484,7 +481,7 @@ local function slotMatches(slot, target)
     if info.actionType == "spell" and MM.Spells.IsOnActionSlot(target.id, slot) then
       return true
     end
-    if GetActionText and target.name then
+    if target.name then
       return normalizeText(GetActionText(slot)) == normalizeText(target.name)
     end
     return false
@@ -506,13 +503,11 @@ local function slotMatches(slot, target)
     end
     -- info.id may not be a usable macro index in this client: try it directly,
     -- then fall back to the slot's macro name + the stored body hash via a scan.
-    if GetMacroInfo then
-      local _, _, body = GetMacroInfo(info.id)
-      if body and MM.Macros.HashBody(body) == target.bodyHash then
-        return true
-      end
+    local _, _, body = GetMacroInfo(info.id)
+    if body and MM.Macros.HashBody(body) == target.bodyHash then
+      return true
     end
-    local name = GetActionText and GetActionText(slot)
+    local name = GetActionText(slot)
     if name then
       for _, macro in ipairs(MM.Macros.Scan()) do
         if macro.name == name and macro.bodyHash == target.bodyHash then
@@ -551,7 +546,7 @@ local function slotMatches(slot, target)
       if mount and info.id == mount.spellId then
         return true
       end
-      if GetActionText and target.name then
+      if target.name then
         return normalizeText(GetActionText(slot)) == normalizeText(target.name)
       end
     end
@@ -573,9 +568,6 @@ local function slotMatches(slot, target)
     -- The slot reports either the set's name (12.0) or its numeric id.
     if type(info.id) == "string" then
       return info.id == target.setName
-    end
-    if not C_EquipmentSet or not C_EquipmentSet.GetEquipmentSetInfo then
-      return false
     end
     return C_EquipmentSet.GetEquipmentSetInfo(info.id) == target.setName
   end
@@ -620,15 +612,13 @@ function Actions.IsResolvedInSlot(resolved, slot)
     local expectedName = MM.Macros.MacroName(resolved.smartAction)
     local expectedHash = MM.Macros.HashBody(body)
 
-    if GetMacroInfo then
-      local liveName, _, liveBody = GetMacroInfo(info.id)
-      if liveName == expectedName and liveBody and MM.Macros.HashBody(liveBody) == expectedHash then
-        return true
-      end
+    local liveName, _, liveBody = GetMacroInfo(info.id)
+    if liveName == expectedName and liveBody and MM.Macros.HashBody(liveBody) == expectedHash then
+      return true
     end
     -- Fallback for clients where the slot's id isn't a usable macro index: match by
     -- the slot's macro name plus a name+hash scan.
-    if GetActionText and GetActionText(slot) == expectedName then
+    if GetActionText(slot) == expectedName then
       for _, macro in ipairs(MM.Macros.Scan()) do
         if macro.name == expectedName and macro.bodyHash == expectedHash then
           return true

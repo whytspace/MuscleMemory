@@ -97,9 +97,6 @@ local PROFESSIONS = {
 -- The parent line carries no skill numbers (it reports 0/0 and an "Unknown"
 -- expansion), but its localized name is good, which is all a label needs.
 local function professionInfo(skillLine)
-  if not (C_TradeSkillUI and C_TradeSkillUI.GetProfessionInfoBySkillLineID) then
-    return nil
-  end
   return C_TradeSkillUI.GetProfessionInfoBySkillLineID(skillLine)
 end
 
@@ -109,7 +106,7 @@ local function professionOptions(conditions)
   local options, seen = {}, {}
   for _, profession in ipairs(PROFESSIONS) do
     local info = professionInfo(profession.token)
-    if info or not C_TradeSkillUI then
+    if info then
       options[#options + 1] = profession
       seen[profession.token] = true
     end
@@ -133,11 +130,9 @@ local function raceOptions()
     options[#options + 1] = race
     seen[race.token] = true
   end
-  if UnitRace then
-    local name, token = UnitRace("player")
-    if token and not seen[token] then
-      options[#options + 1] = { token = token, name = name or token }
-    end
+  local name, token = UnitRace("player")
+  if token and not seen[token] then
+    options[#options + 1] = { token = token, name = name or token }
   end
   return options
 end
@@ -154,12 +149,10 @@ local raceNames
 local function raceNameByToken(token)
   if not raceNames then
     raceNames = {}
-    if C_CreatureInfo and C_CreatureInfo.GetRaceInfo then
-      for raceId = 1, MAX_RACE_ID do
-        local info = C_CreatureInfo.GetRaceInfo(raceId)
-        if info and info.clientFileString and info.raceName then
-          raceNames[string.lower(info.clientFileString)] = info.raceName
-        end
+    for raceId = 1, MAX_RACE_ID do
+      local info = C_CreatureInfo.GetRaceInfo(raceId)
+      if info and info.clientFileString and info.raceName then
+        raceNames[string.lower(info.clientFileString)] = info.raceName
       end
     end
   end
@@ -167,14 +160,14 @@ local function raceNameByToken(token)
 end
 
 local function className(class)
-  return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class.token]) or class.name
+  return LOCALIZED_CLASS_NAMES_MALE[class.token] or class.name
 end
 
 -- Spec names arrive localized from the client (MM.Specs), so they need no lookup.
 local function optionName(field, option)
   local client
   if field == "classes" then
-    client = LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[option.token]
+    client = LOCALIZED_CLASS_NAMES_MALE[option.token]
   elseif field == "roles" then
     client = _G[ROLE_GLOBAL[option.token] or ""]
   elseif field == "factions" then

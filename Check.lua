@@ -4,18 +4,28 @@ local ADDON_NAME, MM = ...
 local Check = {}
 MM.Check = Check
 
--- Client APIs the add-on needs; a missing one breaks placing, capturing or a condition.
+-- Client APIs the add-on calls unguarded; a missing one breaks it.
 local REQUIRED = {
-  "ClearCursor",
-  "CreateMacro",
-  "CreateScrollBoxLinearView",
+  "C_ActionBar.FindSpellActionButtons",
+  "C_ActionBar.IsAssistedCombatAction",
   "C_AddOns.GetAddOnMetadata",
+  "C_AddOns.LoadAddOn",
+  "C_AssistedCombat.GetActionSpell",
+  "C_AssistedCombat.IsAvailable",
   "C_CreatureInfo.GetRaceInfo",
+  "C_EquipmentSet.GetEquipmentSetID",
+  "C_EquipmentSet.GetEquipmentSetInfo",
+  "C_EquipmentSet.PickupEquipmentSet",
   "C_Item.GetItemCount",
   "C_Item.GetItemInfo",
   "C_Item.IsEquippedItem",
   "C_Item.PickupItem",
   "C_Macro.GetSelectedMacroIcon",
+  "C_MountJournal.GetMountFromSpell",
+  "C_MountJournal.GetMountInfoByID",
+  "C_MountJournal.Pickup",
+  "C_PetJournal.GetPetInfoByPetID",
+  "C_PetJournal.PickupPet",
   "C_SpecializationInfo.GetNumSpecializationsForClassID",
   "C_SpecializationInfo.GetSpecialization",
   "C_SpecializationInfo.GetSpecializationInfo",
@@ -30,32 +40,56 @@ local REQUIRED = {
   "C_Timer.After",
   "C_Timer.NewTimer",
   "C_TooltipInfo.GetItemByID",
+  "C_ToyBox.GetToyInfo",
+  "C_ToyBox.IsToyUsable",
+  "C_ToyBox.PickupToyBoxItem",
+  "C_TradeSkillUI.GetProfessionInfoBySkillLineID",
+  "C_TransmogOutfitInfo.GetOutfitInfo",
+  "C_TransmogOutfitInfo.PickupOutfit",
+  "ClearCursor",
   "Constants.MacroConsts.MAX_ACCOUNT_MACROS",
   "Constants.MacroConsts.MAX_CHARACTER_MACROS",
+  "CreateMacro",
+  "CreateScrollBoxLinearView",
+  "date",
   "DeleteMacro",
   "EditMacro",
+  "Enum.SpellBookItemType.Flyout",
+  "Enum.SpellBookSpellBank.Player",
   "FindBaseSpellByID",
+  "GameTooltip.SetItemByID",
+  "GameTooltip.SetSpellByID",
   "GetActionInfo",
   "GetActionText",
   "GetActionTexture",
   "GetBindingKey",
   "GetBindingText",
+  "GetBuildInfo",
   "GetCursorInfo",
+  "GetCVar",
   "GetFlyoutInfo",
   "GetFlyoutSlotInfo",
+  "GetLocale",
   "GetMacroInfo",
   "GetNumClasses",
   "GetNumMacros",
+  "GetNumShapeshiftForms",
+  "GetProfessionInfo",
+  "GetProfessions",
+  "GetRealmName",
   "GetSpecializationInfoByID",
   "GetSpecializationInfoForClassID",
   "HasAction",
   "InCombatLockdown",
   "IsPlayerSpell",
   "IsSpellKnown",
+  "LOCALIZED_CLASS_NAMES_MALE",
   "PickupAction",
   "PickupMacro",
   "PlaceAction",
+  "PlayerHasToy",
   "ScrollUtil.InitScrollBoxWithScrollBar",
+  "SetCVar",
   "StaticPopup_Show",
   "UnitClass",
   "UnitFactionGroup",
@@ -71,33 +105,6 @@ local FOREVER_REQUIRED = {
   "C_Traits.GetConfigInfo",
   "C_Traits.GetGroupCurrencyInfo",
   "C_Traits.GetGroupDisplayInfoByTreeID",
-}
-
--- Client APIs behind a single feature; a missing one only turns that feature off.
-local OPTIONAL = {
-  "C_ActionBar.FindSpellActionButtons",
-  "C_ActionBar.IsAssistedCombatAction",
-  "C_AssistedCombat.GetActionSpell",
-  "C_AssistedCombat.IsAvailable",
-  "C_EquipmentSet.GetEquipmentSetID",
-  "C_EquipmentSet.GetEquipmentSetInfo",
-  "C_EquipmentSet.PickupEquipmentSet",
-  "C_MountJournal.GetMountFromSpell",
-  "C_MountJournal.GetMountInfoByID",
-  "C_MountJournal.Pickup",
-  "C_PetJournal.GetPetInfoByPetID",
-  "C_PetJournal.PickupPet",
-  "C_ToyBox.GetToyInfo",
-  "C_ToyBox.IsToyUsable",
-  "C_ToyBox.PickupToyBoxItem",
-  "C_TradeSkillUI.GetProfessionInfoBySkillLineID",
-  "C_TransmogOutfitInfo.GetOutfitInfo",
-  "C_TransmogOutfitInfo.PickupOutfit",
-  "GetNumShapeshiftForms",
-  "GetProfessionInfo",
-  "GetProfessions",
-  "PlayerHasToy",
-  "TooltipUtil.SurfaceArgs",
 }
 
 local function print(message)
@@ -164,10 +171,6 @@ function Check:APIs()
   local missing = absentFrom(required)
   self:Run("required APIs", function()
     return #missing == 0, #missing > 0 and ("missing " .. table.concat(missing, ", ")) or (#required .. " present")
-  end)
-  local absent = absentFrom(OPTIONAL)
-  self:Run("optional APIs", function()
-    return nil, #absent > 0 and ("absent " .. table.concat(absent, ", ")) or (#OPTIONAL .. " present")
   end)
 end
 

@@ -22,7 +22,7 @@ local SHOT_GAP = 1.5
 -- Lossless captures only: JPEG compression smears colour around every edge,
 -- which wrecks both the chroma key and the black/white matte.
 local function ensurePng()
-  if GetCVar and GetCVar("screenshotFormat") ~= "png" then
+  if GetCVar("screenshotFormat") ~= "png" then
     SetCVar("screenshotFormat", "png")
     MM:Print("set screenshotFormat to png for clean captures.")
   end

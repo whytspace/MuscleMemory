@@ -7,7 +7,7 @@ MM.BattlePets = BattlePets
 -- "BattlePet-0-000000000000"), so a captured pet restores on every character on
 -- the account. GetPetInfoByPetID returns info only for a pet you own.
 function BattlePets.GetInfo(petGuid)
-  if not petGuid or not C_PetJournal or not C_PetJournal.GetPetInfoByPetID then
+  if not petGuid then
     return nil
   end
 
@@ -29,10 +29,6 @@ function BattlePets.IsKnown(petGuid)
 end
 
 function BattlePets.Pickup(petGuid)
-  if C_PetJournal and C_PetJournal.PickupPet then
-    C_PetJournal.PickupPet(petGuid)
-    return true
-  end
-
-  return false
+  C_PetJournal.PickupPet(petGuid)
+  return true
 end

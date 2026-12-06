@@ -1,9 +1,9 @@
 local addon = require("spec.helpers.addon")
 
 describe("Capture", function()
-  local MM, stubs, env
+  local MM, stubs
   before_each(function()
-    MM, stubs, env = addon.fresh()
+    MM, stubs = addon.fresh()
   end)
 
   describe("FromSlot", function()
@@ -124,13 +124,6 @@ describe("Capture", function()
   end)
 
   describe("FromCursor", function()
-    it("reports an unavailable cursor API", function()
-      env.GetCursorInfo = nil
-      local assignment, reason = MM.Capture:FromCursor()
-      assert.is_nil(assignment)
-      assert.equals("cursor API unavailable", reason)
-    end)
-
     it("reports an empty cursor", function()
       local assignment, reason = MM.Capture:FromCursor()
       assert.is_nil(assignment)

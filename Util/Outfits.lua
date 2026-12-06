@@ -7,7 +7,7 @@ local Outfits = {}
 MM.Outfits = Outfits
 
 function Outfits.GetInfo(id)
-  if not id or not C_TransmogOutfitInfo or not C_TransmogOutfitInfo.GetOutfitInfo then
+  if not id then
     return nil
   end
 
@@ -23,7 +23,7 @@ function Outfits.IsKnown(id)
 end
 
 function Outfits.Pickup(id)
-  if not C_TransmogOutfitInfo or not C_TransmogOutfitInfo.PickupOutfit or not Outfits.IsKnown(id) then
+  if not Outfits.IsKnown(id) then
     return false
   end
 

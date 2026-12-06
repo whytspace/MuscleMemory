@@ -16,12 +16,8 @@ local function spellAssignment(id)
 end
 
 local function macroAssignment(index, slot)
-  if not GetMacroInfo then
-    return nil, "macro API unavailable"
-  end
-
   local name, icon, body = GetMacroInfo(index)
-  if not name and slot and GetActionText then
+  if not name and slot then
     name = GetActionText(slot)
     if name then
       local macro, reason = MM.Macros.FindForSlot(name, slot)
@@ -36,7 +32,7 @@ local function macroAssignment(index, slot)
     return nil, "macro not found"
   end
 
-  local globalCount = GetNumMacros and GetNumMacros() or 0
+  local globalCount = GetNumMacros()
   local indexHint = tonumber(index)
   return {
     type = "macro",
@@ -50,11 +46,10 @@ local function macroAssignment(index, slot)
     -- Display icon: a macro with no chosen icon reports GetMacroInfo's "?"
     -- placeholder, so prefer the slot's live (resolved) texture for a meaningful
     -- preview of a missing/restorable macro.
-    iconHint = (slot and GetActionTexture and GetActionTexture(slot)) or icon,
+    iconHint = (slot and GetActionTexture(slot)) or icon,
     -- The picked icon incl. the "?" placeholder; GetMacroInfo instead reports a
     -- "?" macro's *resolved* texture (verified in 12.0 via /dump).
-    restoreIcon = (C_Macro and C_Macro.GetSelectedMacroIcon and indexHint and C_Macro.GetSelectedMacroIcon(indexHint))
-      or icon,
+    restoreIcon = (indexHint and C_Macro.GetSelectedMacroIcon(indexHint)) or icon,
   }
 end
 
@@ -64,7 +59,7 @@ local function equipmentSetAssignment(id)
   local name
   if type(id) == "string" and MM.EquipmentSets.Exists(id) then
     name = id
-  elseif type(id) == "number" and C_EquipmentSet and C_EquipmentSet.GetEquipmentSetInfo then
+  elseif type(id) == "number" then
     name = C_EquipmentSet.GetEquipmentSetInfo(id)
   end
   if not name then
@@ -117,14 +112,12 @@ local fromSlot = {
 -- spellID on the cursor directly, in which case the index isn't a valid book
 -- slot and we fall back to the raw value.
 local function cursorSpellId(index, bank, legacyId)
-  if C_SpellBook and C_SpellBook.GetSpellBookItemInfo and type(index) == "number" then
+  if type(index) == "number" then
     local banks = {}
     if bank ~= nil then
       banks[#banks + 1] = bank
     end
-    if Enum and Enum.SpellBookSpellBank then
-      banks[#banks + 1] = Enum.SpellBookSpellBank.Player
-    end
+    banks[#banks + 1] = Enum.SpellBookSpellBank.Player
     banks[#banks + 1] = 0
 
     for _, spellBank in ipairs(banks) do
@@ -139,10 +132,6 @@ local function cursorSpellId(index, bank, legacyId)
 end
 
 function Capture:FromCursor()
-  if not GetCursorInfo then
-    return nil, "cursor API unavailable"
-  end
-
   local cursorType, info1, info2, info3 = GetCursorInfo()
   if not cursorType then
     return nil, "cursor is empty"
@@ -169,7 +158,7 @@ function Capture:FromSlot(slot)
     return nil, "invalid action slot"
   end
 
-  if HasAction and not HasAction(slot) then
+  if not HasAction(slot) then
     return { type = "empty" }
   end
 
@@ -215,7 +204,7 @@ function Capture:CaptureFilledSlots(layerId)
   -- One undo step for the whole sweep, not one per slot.
   MM.Undo:Batch(function()
     for slot = 1, MM.MAX_ACTION_SLOT do
-      if HasAction and HasAction(slot) then
+      if HasAction(slot) then
         local ok, reason = self:CaptureSlot(layerId, slot)
         if ok then
           captured = captured + 1
@@ -244,8 +233,7 @@ local function syncMacroSnapshot(assignment, macros)
     nameHint = macro.name,
     body = macro.body,
     bodyHash = macro.bodyHash,
-    restoreIcon = (C_Macro and C_Macro.GetSelectedMacroIcon and C_Macro.GetSelectedMacroIcon(macro.index))
-      or assignment.restoreIcon,
+    restoreIcon = C_Macro.GetSelectedMacroIcon(macro.index) or assignment.restoreIcon,
   }
   local changed = false
   for key, value in pairs(fresh) do

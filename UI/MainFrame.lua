@@ -434,10 +434,6 @@ end
 local APPLY_DIALOG = "MUSCLEMEMORY_APPLY"
 
 function UI:PromptApply()
-  if not (StaticPopupDialogs and StaticPopup_Show) then
-    return
-  end
-
   -- Standard Blizzard layout: button1 (OnAccept) is the OK action -- Apply --
   -- button2 (OnCancel) just dismisses, and button3 (OnAlt) silences the prompt
   -- for this session. Apply lives on OnAccept, which the framework only fires on

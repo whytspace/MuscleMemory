@@ -36,10 +36,6 @@ end
 
 function Macros.Scan()
   local results = {}
-  if not GetNumMacros or not GetMacroInfo then
-    return results
-  end
-
   local globalCount, characterCount = GetNumMacros()
   globalCount = globalCount or 0
   characterCount = characterCount or 0
@@ -124,7 +120,7 @@ function Macros.FindForSlot(name, slot)
     return matches[1]
   end
 
-  local texture = slot and GetActionTexture and GetActionTexture(slot)
+  local texture = slot and GetActionTexture(slot)
   if texture then
     for _, macro in ipairs(matches) do
       if macro.icon == texture then
@@ -207,12 +203,8 @@ function Macros.Pickup(macro)
     return false
   end
 
-  if PickupMacro then
-    PickupMacro(macro.index)
-    return true
-  end
-
-  return false
+  PickupMacro(macro.index)
+  return true
 end
 
 -- Macro mode -----------------------------------------------------------------
@@ -377,12 +369,7 @@ function Macros.IsOwned(macro)
   return type(name) == "string" and #name >= #marker and name:sub(-#marker) == marker
 end
 
--- Thin guarded wrappers over the global macro API (none of which exist under the
--- test harness, matching how Pickup guards PickupMacro).
 function Macros.Create(name, body)
-  if not CreateMacro then
-    return nil, "macro API unavailable"
-  end
   local _, characterCount = GetNumMacros()
   if (characterCount or 0) >= select(2, Macros.Limits()) then
     return nil, "character macro slots are full"
@@ -392,19 +379,11 @@ function Macros.Create(name, body)
 end
 
 function Macros.Edit(index, name, body)
-  if not EditMacro then
-    return false
-  end
   EditMacro(index, name, MM.MACRO_DYNAMIC_ICON, body)
-  return true
 end
 
 function Macros.Delete(index)
-  if not DeleteMacro then
-    return false
-  end
   DeleteMacro(index)
-  return true
 end
 
 -- Recreate a user's captured macro (name + body) in its captured scope — a
@@ -412,9 +391,6 @@ end
 -- EnsureMacro's generated macros these belong to the player: no owner marker,
 -- never touched by orphan cleanup.
 function Macros.RestoreUserMacro(restore)
-  if not (CreateMacro and GetNumMacros) then
-    return nil, "macro API unavailable"
-  end
   if not restore or not restore.name or not restore.body then
     return nil, "no stored macro body to restore"
   end
@@ -470,14 +446,12 @@ function Macros.EnsureMacro(reference, name, body)
 
   -- Edit in place only if our last macro is verifiably still there (same name and
   -- the body we wrote), so a shifted index never clobbers an unrelated macro.
-  if reference and reference.indexHint and GetMacroInfo then
+  if reference and reference.indexHint then
     local currentName, _, currentBody = GetMacroInfo(reference.indexHint)
     if currentName == reference.name and currentBody and Macros.HashBody(currentBody) == reference.bodyHash then
-      if Macros.Edit(reference.indexHint, name, body) then
-        local macro =
-          { index = reference.indexHint, scope = "character", name = name, body = body, bodyHash = bodyHash }
-        return macro, { name = name, scope = "character", bodyHash = bodyHash, indexHint = reference.indexHint }
-      end
+      Macros.Edit(reference.indexHint, name, body)
+      local macro = { index = reference.indexHint, scope = "character", name = name, body = body, bodyHash = bodyHash }
+      return macro, { name = name, scope = "character", bodyHash = bodyHash, indexHint = reference.indexHint }
     end
   end
 
@@ -502,7 +476,7 @@ function Macros.WouldUpdate(record, body)
   end
 
   -- Edit in place: our previous macro is still where we left it, unchanged.
-  if record and record.indexHint and GetMacroInfo then
+  if record and record.indexHint then
     local name, _, currentBody = GetMacroInfo(record.indexHint)
     if name == record.name and currentBody and Macros.HashBody(currentBody) == record.bodyHash then
       return true
@@ -516,20 +490,22 @@ end
 -- the macro we created (by name + the body we wrote), so we never remove a
 -- macro the player made. Falls back to a name+hash scan if the index shifted.
 function Macros.DeleteOwned(record)
-  if not record or not GetMacroInfo then
+  if not record then
     return false
   end
 
   if record.indexHint then
     local name, _, body = GetMacroInfo(record.indexHint)
     if name == record.name and body and Macros.HashBody(body) == record.bodyHash then
-      return Macros.Delete(record.indexHint)
+      Macros.Delete(record.indexHint)
+      return true
     end
   end
 
   for _, macro in ipairs(Macros.Scan()) do
     if macro.name == record.name and macro.bodyHash == record.bodyHash then
-      return Macros.Delete(macro.index)
+      Macros.Delete(macro.index)
+      return true
     end
   end
   return false

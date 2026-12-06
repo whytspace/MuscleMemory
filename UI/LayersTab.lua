@@ -118,9 +118,7 @@ local function assignFromCursor(layerId, slot)
     MM:Warn(L[reason or "could not read cursor"])
     return
   end
-  if ClearCursor then
-    ClearCursor()
-  end
+  ClearCursor()
   assignSuggesting(layerId, slot, assignment)
 end
 
@@ -492,7 +490,7 @@ function LayersTab:BuildSlotCell(parent, slot)
   hit:SetScript("OnClick", function(_, mouseButton)
     local layerId = MM.DB:GetSelectedLayerId()
     local layer = MM.DB:GetLayer(layerId)
-    if GetCursorInfo and GetCursorInfo() then
+    if GetCursorInfo() then
       assignFromCursor(layerId, slot)
       return
     end

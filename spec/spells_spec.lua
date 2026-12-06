@@ -1,9 +1,9 @@
 local addon = require("spec.helpers.addon")
 
 describe("Spells", function()
-  local MM, stubs, env
+  local MM, stubs
   before_each(function()
-    MM, stubs, env = addon.load()
+    MM, stubs = addon.load()
   end)
 
   describe("GetInfo", function()
@@ -21,18 +21,6 @@ describe("Spells", function()
 
     it("returns nil for an unknown spell", function()
       assert.is_nil(MM.Spells.GetInfo(999999))
-    end)
-
-    it("falls back to the legacy GetSpellInfo global", function()
-      env.C_Spell = nil
-      env.GetSpellInfo = function(id)
-        if id == 42 then
-          return "Legacy", nil, 555
-        end
-      end
-      local info = MM.Spells.GetInfo(42)
-      assert.equals("Legacy", info.name)
-      assert.equals(555, info.icon)
     end)
   end)
 
@@ -56,12 +44,6 @@ describe("Spells", function()
     it("picks the spell up onto the cursor", function()
       assert.is_true(MM.Spells.Pickup(1766))
       assert.same({ type = "spell", id = 1766 }, stubs.world.cursor)
-    end)
-
-    it("returns false when no pickup API is available", function()
-      env.C_Spell = nil
-      env.PickupSpell = nil
-      assert.is_false(MM.Spells.Pickup(1766))
     end)
   end)
 end)

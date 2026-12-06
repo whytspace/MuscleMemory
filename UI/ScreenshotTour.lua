@@ -107,7 +107,7 @@ local function restore(saved, handle)
   -- The tour churned the config with throwaway steps; a stale undo history
   -- pointing into the deleted showcase profile would only mislead.
   MM.Undo:Reset()
-  if MacroFrame and HideUIPanel then
+  if MacroFrame then
     HideUIPanel(MacroFrame)
     -- Put the macro frame's strata back the way we found it.
     if handle.macroStrata then
@@ -129,9 +129,7 @@ end
 -- raise it to TOOLTIP (above the backdrop) FIRST and build at that strata; the
 -- capture then leaves its strata alone (raise = false).
 local function openMacroFrame(name, handle)
-  if C_AddOns and C_AddOns.LoadAddOn then
-    C_AddOns.LoadAddOn("Blizzard_MacroUI")
-  end
+  C_AddOns.LoadAddOn("Blizzard_MacroUI")
   if not MacroFrame then
     return nil
   end
@@ -219,7 +217,7 @@ local function buildSteps(handle)
       end,
       -- Hide the macro window before later shots so it doesn't bleed into them.
       after = function()
-        if MacroFrame and HideUIPanel then
+        if MacroFrame then
           HideUIPanel(MacroFrame)
         end
       end,
@@ -345,7 +343,7 @@ local function start(self, steps, intro)
     MM:Warn("a screenshot tour is already running.")
     return
   end
-  if InCombatLockdown and InCombatLockdown() then
+  if InCombatLockdown() then
     MM:Warn("can't run the screenshot tour in combat.")
     return
   end
@@ -365,9 +363,7 @@ local function start(self, steps, intro)
   MM.UI:ResetPosition()
   -- Preload the macro UI now so it's built by the time the macro shot runs,
   -- rather than loading empty on first open.
-  if C_AddOns and C_AddOns.LoadAddOn then
-    C_AddOns.LoadAddOn("Blizzard_MacroUI")
-  end
+  C_AddOns.LoadAddOn("Blizzard_MacroUI")
   local handle = buildShowcase()
 
   MM:Print(intro)

@@ -38,12 +38,6 @@ describe("Macros", function()
   end)
 
   describe("Scan", function()
-    it("returns an empty list when the macro API is unavailable", function()
-      local _, _, env = addon.load()
-      env.GetNumMacros = nil
-      assert.same({}, MM.Macros.Scan())
-    end)
-
     it("scans global and character macros with their scopes and indices", function()
       stubs:addGlobalMacro({ name = "A", icon = 1, body = "/cast A" })
       stubs:addGlobalMacro({ name = "B", icon = 2, body = "/cast B" })

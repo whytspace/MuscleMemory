@@ -29,20 +29,15 @@ local function captureSpell(report, id)
   end
 
   local info = MM.Spells.GetInfo(id)
-  local knownPet = false
-  if IsSpellKnown then
-    local ok, known = pcall(IsSpellKnown, id, true)
-    knownPet = ok and known == true
-  end
+  local ok, known = pcall(IsSpellKnown, id, true)
+  local knownPet = ok and known == true
 
   local buttons
-  if C_ActionBar and C_ActionBar.FindSpellActionButtons then
-    local found = C_ActionBar.FindSpellActionButtons(id)
-    if type(found) == "table" then
-      buttons = {}
-      for index, slot in ipairs(found) do
-        buttons[index] = slot
-      end
+  local found = C_ActionBar.FindSpellActionButtons(id)
+  if type(found) == "table" then
+    buttons = {}
+    for index, slot in ipairs(found) do
+      buttons[index] = slot
     end
   end
 
@@ -130,11 +125,8 @@ local function captureFlyout(report, id)
     return
   end
   local slots = {}
-  if GetFlyoutSlotInfo then
-    for index = 1, info.numSlots or 0 do
-      local spellId = GetFlyoutSlotInfo(id, index)
-      slots[index] = spellId
-    end
+  for index = 1, info.numSlots or 0 do
+    slots[index] = GetFlyoutSlotInfo(id, index)
   end
   report.flyouts[id] = {
     name = info.name,
@@ -212,8 +204,8 @@ local function captureBars(report)
         type = info and info.actionType,
         id = info and info.id,
         subType = info and info.subType,
-        text = GetActionText and GetActionText(slot) or nil,
-        texture = GetActionTexture and GetActionTexture(slot) or nil,
+        text = GetActionText(slot),
+        texture = GetActionTexture(slot),
         assisted = MM.Spells.IsAssistedCombatSlot(slot) or nil,
       }
     end
@@ -240,9 +232,7 @@ local function captureBarReferences(report)
       captureEquipmentSet(report, entry.id)
     elseif kind == "mount" or kind == "summonmount" or (kind == "companion" and entry.subType == "MOUNT") then
       captureMount(report, entry.id)
-      if C_MountJournal and C_MountJournal.GetMountFromSpell then
-        captureMount(report, C_MountJournal.GetMountFromSpell(entry.id))
-      end
+      captureMount(report, C_MountJournal.GetMountFromSpell(entry.id))
     end
   end
 end
@@ -255,7 +245,7 @@ local function captureMacros(report)
       scope = macro.scope,
       name = macro.name,
       icon = macro.icon,
-      selectedIcon = C_Macro and C_Macro.GetSelectedMacroIcon and C_Macro.GetSelectedMacroIcon(macro.index) or nil,
+      selectedIcon = C_Macro.GetSelectedMacroIcon(macro.index),
       body = macro.body,
     }
   end
@@ -272,8 +262,8 @@ local function captureCharacter(report)
   report.character = {
     class = select(2, UnitClass("player")),
     race = select(2, UnitRace("player")),
-    faction = UnitFactionGroup and UnitFactionGroup("player") or nil,
-    level = UnitLevel and UnitLevel("player") or nil,
+    faction = UnitFactionGroup("player"),
+    level = UnitLevel("player"),
     specId = MM.Specs.Current(),
     role = MM.Specs.CurrentRole(),
   }
@@ -289,10 +279,10 @@ function Diagnostics:BuildReport()
   local report = {
     format = Diagnostics.FORMAT_VERSION,
     meta = {
-      addon = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or nil,
-      client = GetBuildInfo and { GetBuildInfo() } or nil,
-      locale = GetLocale and GetLocale() or nil,
-      date = date and date("%Y-%m-%d %H:%M:%S") or nil,
+      addon = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version"),
+      client = { GetBuildInfo() },
+      locale = GetLocale(),
+      date = date("%Y-%m-%d %H:%M:%S"),
       schema = MM.SCHEMA_VERSION,
     },
     settings = {

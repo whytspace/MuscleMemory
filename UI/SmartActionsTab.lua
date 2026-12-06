@@ -100,9 +100,7 @@ local function addCandidateFromCursor(smartActionId)
   if not ok then
     MM:Warn(L[err or "could not add candidate"])
   end
-  if ClearCursor then
-    ClearCursor()
-  end
+  ClearCursor()
   refresh()
 end
 
@@ -163,7 +161,7 @@ end
 -- Title-casing the token is the last resort for a class that no longer exists.
 local function prettyClass(token)
   token = tostring(token)
-  local localized = LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[token]
+  local localized = LOCALIZED_CLASS_NAMES_MALE[token]
   return localized or (token:sub(1, 1):upper() .. token:sub(2):lower())
 end
 
