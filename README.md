@@ -8,7 +8,8 @@
 
 Muscle Memory keeps your action bars consistent across every character. Capture your setup into
 reusable **[layers](#layers-not-snapshots)**, then put the right spell, item, macro, mount, or
-equipment set back into each slot on any character — with one click.
+equipment set back into each slot on any character — with one click. Runs on retail and
+**WoW Forever**.
 
 A slot can also point to a **[smart action](#smart-actions)** instead of a fixed spell. Bind a
 button to *Interrupt*, *Taunt*, or *Bloodlust*, and every character gets whatever ability it actually
@@ -40,6 +41,9 @@ has for the job. One binding, every class.
   with something on the cursor — it waits rather than half-applying.
 - **Undo your slips.** Every configuration change — a deleted layer, a mis-assigned slot, a whole
   import — reverts step by step, and the window jumps to what changed.
+- **WoW Forever, too.** Spell slots follow your highest rank, stay a set number of ranks below it,
+  or keep one rank. The specialization condition uses your main talent tree, and the built-in smart
+  actions are Forever's own, pet abilities included.
 - **Scriptable.** A public API lets macros and other add-ons drive everything in the window 😉
 - **Separate setups.** Profiles keep independent configurations you can switch at once — an
   account-wide default, or a dedicated one per character.
