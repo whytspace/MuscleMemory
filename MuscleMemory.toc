@@ -64,3 +64,6 @@ UI/SettingsTab.lua
 UI/AboutTab.lua
 UI/Screenshot.lua
 UI/ScreenshotTour.lua
+#@do-not-package@
+Check.lua
+#@end-do-not-package@

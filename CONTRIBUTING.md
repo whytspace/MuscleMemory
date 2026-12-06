@@ -41,10 +41,11 @@ Keep entries short and to the point — one or two sentences per entry, describi
 ## Project rules
 
 - Support current retail WoW and WoW Forever. On Forever a spec is a talent tree (`Util/Specs.lua`), and there are no roles.
-- Expose capabilities through the public API rather than slash commands. `/mm` stays a deliberately tiny set: open, `preview`, `apply`, `debug` (plus the undocumented maintainer tool `/mm shot`).
+- Expose capabilities through the public API rather than slash commands. `/mm` stays a deliberately tiny set: open, `preview`, `apply`, `debug` (plus the undocumented maintainer tools `/mm shot` and `/mm check`).
 - Keep decisions DRY: when several paths answer the same question, extract one shared function all of them consume instead of parallel near-copies (e.g. `Applier:ClassifyEntry` drives preview, apply, and `api.preview`).
 - Use `WowScrollBox`, `MinimalScrollBar`, `MenuUtil`, and `TabSystem`. Avoid legacy UI systems.
 - Verify UI and command changes in-game with `/reload`.
+- After a client update, `/reload` and run `/mm check`: it reports missing client APIs, reads every action slot, builds the active profile's plan and debug report, and renders every tab, one line per check. It ships only in development checkouts.
 
 ## Adding a language
 

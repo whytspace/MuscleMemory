@@ -38,6 +38,15 @@ local tree = {
     preview = { desc = "preview the active profile", run = preview, order = 1 },
     apply = { desc = "apply the active profile", run = apply, order = 2 },
     debug = { desc = "toggle debug output", run = toggleDebug, order = 3 },
+    --@do-not-package@
+    check = {
+      desc = "smoke-test this client (maintainer tool)",
+      hidden = true,
+      run = function()
+        MM.Check:Start()
+      end,
+    },
+    --@end-do-not-package@
     shot = {
       desc = "capture transparent marketing screenshots (maintainer tool)",
       hidden = true,

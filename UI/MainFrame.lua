@@ -31,6 +31,7 @@ local TABS = {
   { id = "import", label = "Import", icon = MM.ui.Widgets.ICON.import },
   { id = "about", label = "About" },
 }
+UI.TABS = TABS
 
 local TAB_DESCRIPTIONS = {
   layers = "A Layer is a set of managed action bar slots. If you manage the same slot with multiple Layers, the higher one wins; faded slots are left alone.",

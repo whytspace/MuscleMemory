@@ -20,3 +20,5 @@ ignore:
   - design
   - docs
   - Assets/*.png
+  # Maintainer tool, also cut from MuscleMemory.toc and SlashCommands.lua by @do-not-package@.
+  - Check.lua

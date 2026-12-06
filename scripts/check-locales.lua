@@ -90,6 +90,7 @@ local IGNORE = {
   ["capture transparent marketing screenshots (maintainer tool)"] = true,
   ["build a showcase profile and capture every view"] = true,
   ["capture a single view"] = true,
+  ["smoke-test this client (maintainer tool)"] = true,
 }
 
 -- Literal L["…"] keys, plus reasons and labels that reach L through a variable.
