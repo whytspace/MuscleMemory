@@ -115,6 +115,25 @@ describe("Spell ranks", function()
     end)
   end)
 
+  describe("preview lines", function()
+    it("link the live and the planned spell", function()
+      stubs:setSlot(1, { actionType = "spell", id = 14281 })
+      MM.DB:SetSlot("Core", 1, { type = "spell", id = 3044, rankOffset = 0 })
+      local plan = MM.Applier:BuildPlan()
+      assert.equals(
+        "Bar 1 button 1: |Hspell:14281|h[Arcane Shot]|h → |Hspell:14282|h[Arcane Shot]|h",
+        MM.Applier:DescribeChange(plan.slots[1])
+      )
+    end)
+
+    it("keep the plain label where the API reports a change", function()
+      stubs:setSlot(1, { actionType = "spell", id = 14281 })
+      MM.DB:SetSlot("Core", 1, { type = "spell", id = 3044, rankOffset = 0 })
+      local plan = MM.Applier:BuildPlan()
+      assert.equals("Arcane Shot (Rank 3)", MM.Applier:DescribeTo(plan.slots[1]))
+    end)
+  end)
+
   describe("DisplayName", function()
     it("adds the rank to a ranked spell's name", function()
       assert.equals("Arcane Shot (Rank 2)", MM.Spells.DisplayName(14281))

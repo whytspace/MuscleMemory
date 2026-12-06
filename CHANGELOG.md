@@ -9,6 +9,7 @@ All notable player-facing changes are recorded here.
 - **[New]** On WoW Forever, a spell slot can follow your highest rank, stay a set number of ranks below it, or keep one rank (Slot Editor → **Rank**).
 - **[New]** On WoW Forever, Settings → **When capturing a ranked spell** decides which rank a captured spell keeps.
 - **[Change]** Exports from retail and WoW Forever can only be imported into the same game.
+- **[Change]** Spells, items and mounts in preview and apply messages are clickable links.
 - **[Change]** Updated for patch 12.1.7.
 
 ## 0.19.0 - 2026-10-27

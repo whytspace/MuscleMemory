@@ -133,13 +133,13 @@ function Applier:HasUnappliedChanges(profileId)
   return false
 end
 
--- Label for what a resolved entry would place, annotating the macro lifecycle.
-function Applier:DescribeTo(entry)
+-- What a resolved entry would place, named by `nameOf(resolved)`, annotating the macro lifecycle.
+local function describeTo(entry, nameOf)
   local resolved = entry.resolved
   if not resolved or resolved.kind == "empty" or resolved.pickupAvailable == false then
     return L["empty"]
   end
-  local label = resolved.label
+  local label = nameOf(resolved)
   local body = MM.Macros.ResolvedAsMacro(resolved)
   if body then
     local record = MM.DB:GetMacroRecord(entry.layerId, entry.slot)
@@ -151,13 +151,19 @@ function Applier:DescribeTo(entry)
   return label
 end
 
--- Chat line for a pending change: "bar 2 button 5: Heal → Kick".
+function Applier:DescribeTo(entry)
+  return describeTo(entry, function(resolved)
+    return resolved.label
+  end)
+end
+
+-- Chat line for a pending change, with links: "bar 2 button 5: [Heal] → [Kick]".
 function Applier:DescribeChange(entry)
   return string.format(
     "%s: %s → %s",
     MM.Actions.GetSlotLabel(entry.slot),
-    MM.Actions.GetLiveActionLabel(entry.slot),
-    self:DescribeTo(entry)
+    MM.Actions.GetLiveActionChatLink(entry.slot),
+    describeTo(entry, MM.Actions.GetResolvedChatLink)
   )
 end
 
@@ -166,7 +172,7 @@ function Applier:DescribeUnavailable(entry)
   return string.format(
     L["%s: %s is not available"],
     MM.Actions.GetSlotLabel(entry.slot),
-    entry.resolved.label or L["action"]
+    MM.Actions.GetResolvedChatLink(entry.resolved) or L["action"]
   )
 end
 

@@ -241,6 +241,10 @@ function Stubs.new()
       PickupSpell = function(id)
         world.cursor = { type = "spell", id = id }
       end,
+      GetSpellLink = function(id)
+        local spell = world.spells[id]
+        return spell and ("|Hspell:" .. id .. "|h[" .. spell.name .. "]|h") or nil
+      end,
       GetSpellSubtext = function(id)
         local spell = world.spells[id]
         return spell and spell.rank and ("Rank " .. spell.rank) or ""

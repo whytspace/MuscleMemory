@@ -324,6 +324,34 @@ function Actions.GetLiveActionLabel(slot)
   return tostring(kind)
 end
 
+-- A chat link for a spell (with its rank), item or mount, so clicking it shows the game's tooltip; other actions keep `label`.
+local function chatLink(kind, id, label)
+  if kind == "spell" then
+    return C_Spell.GetSpellLink(id) or label
+  elseif kind == "item" then
+    local info = MM.Items.GetInfo(id)
+    return info and info.link or label
+  elseif kind == "mount" or kind == "summonmount" or kind == "companion" then
+    local info = MM.Mounts.GetInfo(id)
+    return info and C_Spell.GetSpellLink(info.spellId) or label
+  end
+  return label
+end
+
+function Actions.GetResolvedChatLink(resolved)
+  return chatLink(resolved.kind, resolved.id, resolved.label)
+end
+
+-- GetLiveActionLabel as a chat link.
+function Actions.GetLiveActionChatLink(slot)
+  local label = Actions.GetLiveActionLabel(slot)
+  if MM.Spells.IsAssistedCombatSlot(slot) then
+    return chatLink("spell", MM.Spells.GetAssistedCombatActionSpell(), label)
+  end
+  local info = Actions.GetInfo(slot)
+  return info and chatLink(info.actionType, info.id, label) or label
+end
+
 function Actions.GetRawSlotLabel(slot)
   local info = Actions.GetInfo(slot)
   if not info then

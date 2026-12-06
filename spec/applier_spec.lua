@@ -308,7 +308,7 @@ describe("Applier", function()
       MM.DB:SetSlot("Core", 10, { type = "spell", id = 1766 })
       stubs:setSlot(10, { actionType = "spell", id = 2050 }) -- Heal currently there
       MM.Applier:ApplyProfile()
-      assert.is_true(printedMatches(stubs.world, "Heal → Kick"))
+      assert.is_true(printedMatches(stubs.world, "%[Heal%]|h → |Hspell:1766|h%[Kick%]|h"))
       assert.is_true(printedMatches(stubs.world, "1 slot updated"))
     end)
 
@@ -317,7 +317,7 @@ describe("Applier", function()
       MM.DB:SetSlot("Core", 10, { type = "spell", id = 4321 })
 
       assert.is_true(MM.Applier:ApplyProfile())
-      assert.is_true(printedMatches(stubs.world, "Fetch is not available"))
+      assert.is_true(printedMatches(stubs.world, "%[Fetch%]|h is not available"))
       assert.is_true(printedMatches(stubs.world, "no changes, 1 slot not available"))
       assert.is_false(printedMatches(stubs.world, "failed"))
     end)
@@ -508,7 +508,7 @@ describe("Applier", function()
       stubs:setSlot(10, { actionType = "spell", id = 2050 }) -- Heal currently there
       local plan = MM.Applier:PreviewProfile()
       assert.is_table(plan)
-      assert.is_true(printedMatches(stubs.world, "Heal → Kick"))
+      assert.is_true(printedMatches(stubs.world, "%[Heal%]|h → |Hspell:1766|h%[Kick%]|h"))
       assert.is_true(printedMatches(stubs.world, "1 slot would change"))
       assert.equals("spell", stubs.world.slots[10].actionType) -- preview never applies
       assert.equals(2050, stubs.world.slots[10].id)
@@ -532,7 +532,7 @@ describe("Applier", function()
       MM.DB:SetSlot("Core", 10, { type = "spell", id = 4321 })
 
       MM.Applier:PreviewProfile()
-      assert.is_true(printedMatches(stubs.world, "Fetch is not available"))
+      assert.is_true(printedMatches(stubs.world, "%[Fetch%]|h is not available"))
       assert.is_true(printedMatches(stubs.world, "no changes, 1 slot not available"))
     end)
 
@@ -543,7 +543,7 @@ describe("Applier", function()
       MM.DB:SetSlot("Core", 10, { type = "action", source = "custom", id = key })
 
       MM.Applier:PreviewProfile()
-      assert.is_true(printedMatches(stubs.world, "Kick %(creates a macro%)"))
+      assert.is_true(printedMatches(stubs.world, "%[Kick%]|h %(creates a macro%)"))
     end)
 
     it("notes that an existing macro will be updated after a rename", function()
@@ -555,7 +555,7 @@ describe("Applier", function()
 
       MM.DB:RenameSmartAction(key, "Kicker")
       MM.Applier:PreviewProfile()
-      assert.is_true(printedMatches(stubs.world, "Kick %(updates the macro%)"))
+      assert.is_true(printedMatches(stubs.world, "%[Kick%]|h %(updates the macro%)"))
     end)
   end)
 
