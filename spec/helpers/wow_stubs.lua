@@ -78,6 +78,7 @@ function Stubs.new()
     battlePets = {}, -- [guid] = { speciesId, customName, name, icon }
     flyouts = {}, -- 1-based list of { id, name, numSlots, isKnown, slots }
     rankedSpells = {}, -- known spell ids with a rank, listed in the spellbook after the flyouts
+    petSpells = nil, -- the pet spellbook's spell ids while a pet is out
     equipmentSets = {}, -- [name] = id
     outfits = {}, -- [id] = { name, icon }
     globalMacros = {}, -- 1-based list of { name, icon, body }
@@ -238,8 +239,12 @@ function Stubs.new()
         end
         return { name = spell.name, iconID = spell.icon }
       end,
+      -- Real WoW picks up nothing for a pet spell (verified on WoW Forever).
       PickupSpell = function(id)
-        world.cursor = { type = "spell", id = id }
+        local spell = world.spells[id]
+        if not (spell and spell.petKnown) then
+          world.cursor = { type = "spell", id = id }
+        end
       end,
       GetSpellLink = function(id)
         local spell = world.spells[id]
@@ -281,7 +286,9 @@ function Stubs.new()
         end
         local slots = {}
         for slot, action in pairs(world.slots) do
-          if action.actionType == "spell" and (action.id == spellId or action.baseSpellId == spellId) then
+          -- Pet spells on a player bar aren't indexed (verified on WoW Forever).
+          local indexed = action.actionType == "spell" and action.subType ~= "pet"
+          if indexed and (action.id == spellId or action.baseSpellId == spellId) then
             slots[#slots + 1] = slot
           end
         end
@@ -464,7 +471,14 @@ function Stubs.new()
         end
         return 4, flyout.id -- 4 == Enum.SpellBookItemType.Flyout
       end,
-      GetSpellBookItemInfo = function(index)
+      HasPetSpells = function()
+        return world.petSpells and #world.petSpells or nil
+      end,
+      GetSpellBookItemInfo = function(index, bank)
+        if bank == 1 then
+          local id = world.petSpells[index]
+          return { itemType = 1, actionID = id, spellID = id, name = world.spells[id].name, subName = "" }
+        end
         local flyout = world.flyouts[index]
         if flyout then
           return { itemType = 4, actionID = flyout.id, name = flyout.name, subName = "" }
@@ -473,7 +487,11 @@ function Stubs.new()
         local spell = world.spells[id]
         return { itemType = 1, actionID = id, spellID = id, name = spell.name, subName = "Rank " .. spell.rank }
       end,
-      PickupSpellBookItem = function(index)
+      PickupSpellBookItem = function(index, bank)
+        if bank == 1 then
+          world.cursor = { type = "petaction", id = world.petSpells[index] }
+          return
+        end
         local flyout = world.flyouts[index]
         if flyout then
           world.cursor = { type = "flyout", id = flyout.id }
@@ -680,6 +698,7 @@ function Stubs:setSpell(id, opts)
     known = opts.known == true,
     baseSpellId = opts.baseSpellId,
     rank = opts.rank,
+    petKnown = opts.petKnown == true,
   }
   if opts.rank and opts.known then
     table.insert(self.world.rankedSpells, id)

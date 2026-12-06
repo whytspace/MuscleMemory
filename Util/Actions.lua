@@ -503,6 +503,10 @@ local function slotMatches(slot, target)
     if MM.Spells.IsAssistedCombatSlot(slot) then
       return false
     end
+    -- A pet spell on the bar reports its own id but isn't indexed by FindSpellActionButtons.
+    if info.actionType == "spell" and info.subType == "pet" then
+      return info.id == target.id
+    end
     -- Ask the action bar for the canonical spell id: FindSpellActionButtons
     -- accepts base spell ids when the placed button currently shows an override.
     if info.actionType == "spell" and MM.Spells.IsOnActionSlot(target.id, slot) then

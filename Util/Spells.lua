@@ -114,14 +114,45 @@ function Spells.ResetRanks()
   rankFamilies = nil
 end
 
+-- Forever: the rank the current pet knows of a ranked pet spell. The pet spellbook lists only that one rank.
+-- The pet spellbook index and spell id of the first pet spell `matches` accepts.
+local function findPetSpell(matches)
+  -- HasPetSpells returns nothing while no pet is out.
+  for index = 1, C_SpellBook.HasPetSpells() or 0 do
+    local item = C_SpellBook.GetSpellBookItemInfo(index, Enum.SpellBookSpellBank.Pet)
+    if item.spellID and matches(item) then
+      return index, item.spellID
+    end
+  end
+  return nil
+end
+
+local function petRank(spellId)
+  local info = Spells.GetInfo(spellId)
+  if not (MM.Specs.IsForever() and info and rankNumber(C_Spell.GetSpellSubtext(spellId) or "")) then
+    return nil
+  end
+  local _, petSpellId = findPetSpell(function(item)
+    return item.name == info.name
+  end)
+  return petSpellId
+end
+
 -- The rank a slot places: its own id, or with a rank offset the highest known rank minus that offset
--- (nil when the offset reaches past the known ranks).
+-- (nil when the offset reaches past the known ranks). A pet spell follows the rank the pet knows.
 function Spells.ResolveRank(spellId, rankOffset)
-  local ranks = rankOffset and Spells.KnownRanks(spellId)
-  if not ranks then
+  if not rankOffset then
     return spellId
   end
-  return ranks[#ranks - rankOffset]
+  local ranks = Spells.KnownRanks(spellId)
+  if ranks then
+    return ranks[#ranks - rankOffset]
+  end
+  local petSpellId = petRank(spellId)
+  if petSpellId then
+    return rankOffset == 0 and petSpellId or nil
+  end
+  return spellId
 end
 
 function Spells.IsKnown(spellId)
@@ -193,7 +224,15 @@ function Spells.IsAssistedCombatSlot(slot)
   return C_ActionBar.IsAssistedCombatAction(slot) == true
 end
 
+-- A pet spell only picks up from the pet spellbook.
 function Spells.Pickup(spellId)
-  C_Spell.PickupSpell(spellId)
+  local petIndex = findPetSpell(function(item)
+    return item.spellID == spellId
+  end)
+  if petIndex then
+    C_SpellBook.PickupSpellBookItem(petIndex, Enum.SpellBookSpellBank.Pet)
+  else
+    C_Spell.PickupSpell(spellId)
+  end
   return true
 end

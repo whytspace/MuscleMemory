@@ -39,6 +39,49 @@ describe("Spell ranks", function()
     end)
   end)
 
+  describe("pet spells", function()
+    before_each(function()
+      -- The pet spellbook lists only the rank the pet knows; lower ranks count as unknown.
+      stubs:setSpell(2649, { name = "Growl", rank = 1 })
+      stubs:setSpell(14917, { name = "Growl", rank = 3, petKnown = true })
+      stubs:setSpell(6795, { name = "Growl" })
+    end)
+
+    it("follow the rank the pet knows", function()
+      stubs.world.petSpells = { 14917 }
+      assert.equals(14917, MM.Spells.ResolveRank(2649, 0))
+      assert.is_nil(MM.Spells.ResolveRank(2649, 1))
+      assert.equals(14917, MM.Resolver:ResolveAction({ type = "spell", id = 2649, rankOffset = 0 }).id)
+    end)
+
+    it("pick up from the pet spellbook", function()
+      stubs.world.petSpells = { 14917 }
+      MM.Spells.Pickup(14917)
+      assert.equals("petaction", stubs.world.cursor.type)
+    end)
+
+    it("match a bar holding the pet spell", function()
+      stubs.world.petSpells = { 14917 }
+      stubs:setSlot(1, { actionType = "spell", id = 14917, subType = "pet" })
+      local resolved = MM.Resolver:ResolveAction({ type = "spell", id = 2649, rankOffset = 0 })
+      assert.is_true(MM.Actions.IsResolvedInSlot(resolved, 1))
+    end)
+
+    it("are unavailable while no pet is out", function()
+      local resolved, reason = MM.Resolver:ResolveAction(
+        { type = "spell", id = 2649, rankOffset = 0 },
+        { requireAvailable = true }
+      )
+      assert.is_nil(resolved)
+      assert.equals("spell not known", reason)
+    end)
+
+    it("leave a same-named spell without ranks alone", function()
+      stubs.world.petSpells = { 14917 }
+      assert.equals(6795, MM.Spells.ResolveRank(6795, 0))
+    end)
+  end)
+
   describe("ResolveRank", function()
     it("counts the offset down from the highest known rank", function()
       assert.equals(14282, MM.Spells.ResolveRank(3044, 0))

@@ -1,7 +1,7 @@
 local ADDON_NAME, MM = ...
 
 -- WoW Forever's predefined smart actions. Spells are listed by their first rank and
--- resolve to the highest rank the character knows.
+-- resolve to the highest rank the character knows; pet spells to the rank the pet knows.
 if not MM.Specs.IsForever() then
   return
 end
@@ -32,6 +32,7 @@ MM.PredefinedSmartActions = {
       Spell(15487), -- Silence
       Spell(410176), -- Skull Bash
       Spell(425609), -- Rebuke
+      Spell(19244), -- Spell Lock (Felhunter)
     },
   },
   stun = {
@@ -59,6 +60,7 @@ MM.PredefinedSmartActions = {
       Spell(2637), -- Hibernate
       Spell(9484), -- Shackle Undead
       Spell(6770), -- Sap
+      Spell(6358), -- Seduction (Succubus)
     },
   },
   soft_cc = {
@@ -90,6 +92,8 @@ MM.PredefinedSmartActions = {
     candidates = {
       Spell(355), -- Taunt
       Spell(6795), -- Growl
+      Spell(2649), -- Growl (hunter pet)
+      Spell(3716), -- Torment (Voidwalker)
     },
   },
   movement = {
