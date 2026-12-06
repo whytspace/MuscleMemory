@@ -4,6 +4,8 @@
 
 # Muscle Memory
 
+**English** · [Deutsch](README.de.md)
+
 **Bind buttons by purpose, not just spell.**
 
 Muscle Memory keeps your action bars consistent across every character. Capture your setup into
