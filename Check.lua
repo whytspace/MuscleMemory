@@ -16,6 +16,7 @@ local REQUIRED = {
   "C_EquipmentSet.GetEquipmentSetID",
   "C_EquipmentSet.GetEquipmentSetInfo",
   "C_EquipmentSet.PickupEquipmentSet",
+  "C_Item.DoesItemExistByID",
   "C_Item.GetItemCount",
   "C_Item.GetItemInfo",
   "C_Item.IsEquippedItem",
@@ -29,6 +30,7 @@ local REQUIRED = {
   "C_SpecializationInfo.GetNumSpecializationsForClassID",
   "C_SpecializationInfo.GetSpecialization",
   "C_SpecializationInfo.GetSpecializationInfo",
+  "C_Spell.DoesSpellExist",
   "C_Spell.GetSpellInfo",
   "C_Spell.GetSpellSubtext",
   "C_Spell.PickupSpell",
@@ -234,6 +236,25 @@ function Check:Spec()
   end)
 end
 
+-- Predefined candidates whose spell or item this client doesn't have, e.g. after a patch renumbers one.
+function Check:SmartActions()
+  self:Run("predefined candidates", function()
+    local missing, total = {}, 0
+    for id, smartAction in pairs(MM.PredefinedSmartActions) do
+      for _, candidate in ipairs(smartAction.candidates) do
+        total = total + 1
+        local exists = candidate.type == "spell" and C_Spell.DoesSpellExist(candidate.id)
+          or candidate.type == "item" and C_Item.DoesItemExistByID(candidate.id)
+        if not exists then
+          missing[#missing + 1] = ("%s %s %d"):format(id, candidate.type, candidate.id)
+        end
+      end
+    end
+    table.sort(missing)
+    return #missing == 0, #missing > 0 and ("missing " .. table.concat(missing, ", ")) or (total .. " present")
+  end)
+end
+
 function Check:Profile()
   self:Run("active profile plan", function()
     local plan, reason = MM.Applier:BuildPlan()
@@ -301,6 +322,7 @@ function Check:Start()
   self:APIs()
   self:Slots()
   self:Spec()
+  self:SmartActions()
   self:Profile()
   self:Window()
   local color = self.failed > 0 and "|cffdd3333" or "|cff33dd33"

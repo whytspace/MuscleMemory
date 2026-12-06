@@ -224,7 +224,7 @@ function Resolver:FindSmartActionsResolvingTo(assignment)
     end
   end
 
-  for id, smartAction in pairs(MM.PredefinedSmartActions or {}) do
+  for id, smartAction in pairs(MM.PredefinedSmartActions) do
     check("predefined", id, smartAction)
   end
   for id, smartAction in pairs(MM.DB:SmartActions() or {}) do

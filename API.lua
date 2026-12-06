@@ -283,7 +283,7 @@ api.actions = {
     for actionId, action in pairs(MM.DB:SmartActions()) do
       list[#list + 1] = { actionId = actionId, source = "custom", name = action.name or actionId }
     end
-    for actionId, action in pairs(MM.PredefinedSmartActions or {}) do
+    for actionId, action in pairs(MM.PredefinedSmartActions) do
       list[#list + 1] = { actionId = actionId, source = "predefined", name = action.name or actionId }
     end
     table.sort(list, function(left, right)

@@ -1,4 +1,10 @@
 local ADDON_NAME, MM = ...
+
+-- Retail's predefined smart actions; WoW Forever has its own (ForeverSmartActions.lua).
+if MM.Specs.IsForever() then
+  return
+end
+
 local S = MM.SpellIds
 local I = MM.ItemIds
 

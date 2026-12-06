@@ -322,7 +322,7 @@ function Diagnostics:BuildReport()
   for _, smartAction in pairs(MM.DB:SmartActions(profileId)) do
     captureSmartAction(report, smartAction)
   end
-  for _, smartAction in pairs(MM.PredefinedSmartActions or {}) do
+  for _, smartAction in pairs(MM.PredefinedSmartActions) do
     captureSmartAction(report, smartAction)
   end
 

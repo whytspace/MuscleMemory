@@ -28,7 +28,7 @@ local function smartActionList()
     custom[#custom + 1] = { source = "custom", id = id, name = smartAction.name or id }
   end
   local predefined = {}
-  for id, smartAction in pairs(MM.PredefinedSmartActions or {}) do
+  for id, smartAction in pairs(MM.PredefinedSmartActions) do
     predefined[#predefined + 1] = { source = "predefined", id = id, name = smartAction.name or id }
   end
   -- Sort on the displayed name: a predefined `name` is the English translation key.

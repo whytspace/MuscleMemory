@@ -39,6 +39,7 @@ Util/Validate.lua
 Data/SpellIds.lua
 Data/ItemIds.lua
 Data/PredefinedSmartActions.lua
+Data/ForeverSmartActions.lua
 
 Database.lua
 Undo.lua

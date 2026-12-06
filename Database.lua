@@ -678,7 +678,7 @@ end
 -- Predefined actions are immutable add-on data.
 
 function DB:GetPredefinedSmartAction(smartActionId)
-  return (MM.PredefinedSmartActions or {})[smartActionId]
+  return MM.PredefinedSmartActions[smartActionId]
 end
 
 -- Resolve a stored `{ source, id }` reference: "custom" -> the profile's own
@@ -698,7 +698,7 @@ end
 -- Copy a predefined smartAction into an editable profile smartAction. Returns the new key
 -- (actions are identified by key, so duplicate names are fine).
 function DB:CopyPredefinedSmartAction(smartActionId, newId, newName)
-  local source = (MM.PredefinedSmartActions or {})[smartActionId]
+  local source = MM.PredefinedSmartActions[smartActionId]
   if not source then
     return nil, "unknown predefined smart action"
   end
