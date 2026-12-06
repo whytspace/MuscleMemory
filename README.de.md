@@ -17,10 +17,6 @@ Ein Slot kann statt eines festen Zaubers auch auf eine **[smarte Aktion](#smarte
 Belege eine Taste mit *Interrupt*, *Taunt* oder *Bloodlust*, und jeder Charakter bekommt die
 Fähigkeit, die er dafür wirklich hat. Eine Belegung, jede Klasse.
 
-> ⚠️ **Frühe Entwicklung:** Das meiste funktioniert, aber Fehler können vorkommen. Meld sie bitte
-> auf [GitHub](https://github.com/whytspace/MuscleMemory/issues) – mit einem Debug-Bericht
-> (Reiter „Über“) lassen sie sich nachstellen.
-
 ![Muscle Memory: Reiter Ebenen](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/layers.png)
 
 ## Funktionen
@@ -139,6 +135,10 @@ Alles andere – Profile, Ebenen, smarte Aktionen, Einstellungen – verwaltest 
 | ![Ebenen](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/layers.png) | ![Smarte Aktionen](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/smart-actions.png) |
 | ![Profile](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/profiles.png) | ![Makro-Editor](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/macro-editor.png) |
 | ![Ausgegebenes Makro](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/macro-window.png) | ![Vorschlag beim Belegen](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/suggestion.png) |
+
+## Feedback
+
+Fehler gefunden oder eine Idee für eine neue Funktion? Schreib's uns auf [GitHub](https://github.com/whytspace/MuscleMemory/issues). Häng an Fehlermeldungen einen Debug-Bericht an (Reiter „Über“ → **Debug-Bericht erzeugen**), damit sie sich nachstellen lassen.
 
 ## Lizenz
 

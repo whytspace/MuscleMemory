@@ -17,10 +17,6 @@ A slot can also point to a **[smart action](#smart-actions)** instead of a fixed
 button to *Interrupt*, *Taunt*, or *Bloodlust*, and every character gets whatever ability it actually
 has for the job. One binding, every class.
 
-> ⚠️ **Early development:** things mostly work, but bugs can occur. Please report issues on
-> [GitHub](https://github.com/whytspace/MuscleMemory/issues) — attaching a debug report (About
-> tab) makes them reproducible.
-
 ![Muscle Memory layers tab](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/layers.png)
 
 ## Features
@@ -130,6 +126,10 @@ other add-ons (e.g. `/run MuscleMemory.layers.captureAll("healing")`). Explore i
 | ![Layers](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/layers.png) | ![Smart actions](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/smart-actions.png) |
 | ![Profiles](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/profiles.png) | ![Macro editor](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/macro-editor.png) |
 | ![Rendered macro](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/macro-window.png) | ![Bind suggestion](https://raw.githubusercontent.com/whytspace/MuscleMemory/main/docs/images/suggestion.png) |
+
+## Feedback
+
+Found a bug or have an idea for a new feature? Let us know on [GitHub](https://github.com/whytspace/MuscleMemory/issues). Attach a debug report (About tab → **Generate debug report**) to bug reports so they can be reproduced.
 
 ## License
 
