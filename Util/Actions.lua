@@ -303,8 +303,7 @@ function Actions.GetLiveActionLabel(slot)
   end
   local kind, id = info.actionType, info.id
   if kind == "spell" then
-    local s = MM.Spells.GetInfo(id)
-    return s and s.name or string.format(L["spell %s"], tostring(id))
+    return MM.Spells.DisplayName(id) or string.format(L["spell %s"], tostring(id))
   elseif kind == "item" then
     local i = MM.Items.GetInfo(id)
     return i and i.name or string.format(L["item %s"], tostring(id))

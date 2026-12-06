@@ -24,6 +24,13 @@ local SUGGEST_OPTIONS = {
   { value = "auto", label = "Automatic", hint = "Bind the Smart Action; asks only when several match." },
 }
 
+-- How capturing a ranked spell (WoW Forever) stores its rank.
+local RANK_CAPTURE_OPTIONS = {
+  { value = "relative", label = "Relative to highest", hint = "Rank 2 of 3 follows the highest rank − 1." },
+  { value = "exact", label = "Exact rank", hint = "Keep the captured rank." },
+  { value = "highest", label = "Always highest", hint = "Follow the highest rank." },
+}
+
 -- How the add-on reacts when an event re-scan finds changes to apply.
 local RESPONSE_OPTIONS = {
   { value = "ignore", label = "Do nothing", hint = "Detect changes silently." },
@@ -31,6 +38,8 @@ local RESPONSE_OPTIONS = {
   { value = "popup", label = "Show a popup", hint = "Ask to preview or apply." },
   { value = "apply", label = "Apply automatically", hint = "Apply and print a summary." },
 }
+
+local RADIO_ROW_HEIGHT = 20
 
 -- Build a vertical radio group below `anchor`; returns the radios keyed by value
 -- and the last row so the next section can anchor under it. Each option is a
@@ -42,7 +51,7 @@ local function buildRadioGroup(column, anchor, options, onSelect)
     local row = CreateFrame("Button", nil, column)
     row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -14)
     row:SetPoint("RIGHT", column, "RIGHT", 0, 0)
-    row:SetHeight(20)
+    row:SetHeight(RADIO_ROW_HEIGHT)
 
     local radio = CreateFrame("CheckButton", nil, row, "UIRadioButtonTemplate")
     radio:SetPoint("LEFT", row, "LEFT", 0, 0)
@@ -64,67 +73,87 @@ local function buildRadioGroup(column, anchor, options, onSelect)
   return radios, anchor
 end
 
-function SettingsTab:Build(parent)
-  local column = CreateFrame("Frame", nil, parent)
-  column:SetPoint("TOPLEFT", parent, "TOPLEFT", 40, -28)
-  column:SetWidth(540)
-  column:SetPoint("BOTTOM", parent, "BOTTOM", 0, 0)
+-- One titled radio group below `anchor`; returns its radios, its last row and the height it adds.
+local function buildSection(column, anchor, gap, heading, blurbText, options, onSelect)
+  local title = Widgets.Label(column, "GameFontNormal", heading, colors.parchment)
+  if anchor then
+    title:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -gap)
+  else
+    title:SetPoint("TOPLEFT", column, "TOPLEFT", 0, 0)
+  end
 
-  local subHeading = Widgets.Label(column, "GameFontNormal", L["When a slot can't resolve"], colors.parchment)
-  subHeading:SetPoint("TOPLEFT", column, "TOPLEFT", 0, 0)
-
-  local blurb = Widgets.Label(
-    column,
-    "GameFontHighlightSmall",
-    L["Decide what happens to an action-bar slot when a Layer is applied and the current character can't use its action (like an unlearned spell or a Smart Action with no usable ability)."]
-  )
-  blurb:SetPoint("TOPLEFT", subHeading, "BOTTOMLEFT", 0, -6)
+  local blurb = Widgets.Label(column, "GameFontHighlightSmall", blurbText)
+  blurb:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
   blurb:SetWidth(480)
   blurb:SetJustifyH("LEFT")
   blurb:SetTextColor(Widgets.unpackColor(colors.muted))
 
-  local anchor
-  self.fallbackRadios, anchor = buildRadioGroup(column, blurb, FALLBACK_OPTIONS, function(value)
-    MM.DB:SetFallback(value)
-    self:Refresh()
-  end)
+  local radios, last = buildRadioGroup(column, blurb, options, onSelect)
+  local height = gap + title:GetStringHeight() + 6 + blurb:GetStringHeight() + #options * (14 + RADIO_ROW_HEIGHT)
+  return radios, last, height
+end
 
-  local responseHeading = Widgets.Label(column, "GameFontNormal", L["When changes are detected"], colors.parchment)
-  responseHeading:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -28)
+function SettingsTab:Build(parent)
+  -- More sections than fit the panel on WoW Forever, so the column scrolls.
+  local scrollBox, column = Widgets.ScrollList(parent, "settings")
+  scrollBox:SetPoint("TOPLEFT", parent, "TOPLEFT", 40, -28)
+  scrollBox:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -30, 12)
 
-  local responseBlurb = Widgets.Label(
+  local function select(setter)
+    return function(value)
+      MM.DB[setter](MM.DB, value)
+      self:Refresh()
+    end
+  end
+
+  local anchor, height, total
+  self.fallbackRadios, anchor, total = buildSection(
     column,
-    "GameFontHighlightSmall",
-    L["An event such as logging in, changing specialization or learning a spell re-scans the active profile. Choose how the add-on reacts when that scan finds changes to apply."]
+    nil,
+    0,
+    L["When a slot can't resolve"],
+    L["Decide what happens to an action-bar slot when a Layer is applied and the current character can't use its action (like an unlearned spell or a Smart Action with no usable ability)."],
+    FALLBACK_OPTIONS,
+    select("SetFallback")
   )
-  responseBlurb:SetPoint("TOPLEFT", responseHeading, "BOTTOMLEFT", 0, -6)
-  responseBlurb:SetWidth(480)
-  responseBlurb:SetJustifyH("LEFT")
-  responseBlurb:SetTextColor(Widgets.unpackColor(colors.muted))
 
-  self.responseRadios, anchor = buildRadioGroup(column, responseBlurb, RESPONSE_OPTIONS, function(value)
-    MM.DB:SetResponse(value)
-    self:Refresh()
-  end)
-
-  local suggestHeading = Widgets.Label(column, "GameFontNormal", L["When binding an action"], colors.parchment)
-  suggestHeading:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -28)
-
-  local suggestBlurb = Widgets.Label(
+  self.responseRadios, anchor, height = buildSection(
     column,
-    "GameFontHighlightSmall",
-    L["Some abilities are covered by a Smart Action (an interrupt, a per-class racial, ...). Choose what happens when you bind one of those to a slot."]
+    anchor,
+    28,
+    L["When changes are detected"],
+    L["An event such as logging in, changing specialization or learning a spell re-scans the active profile. Choose how the add-on reacts when that scan finds changes to apply."],
+    RESPONSE_OPTIONS,
+    select("SetResponse")
   )
-  suggestBlurb:SetPoint("TOPLEFT", suggestHeading, "BOTTOMLEFT", 0, -6)
-  suggestBlurb:SetWidth(480)
-  suggestBlurb:SetJustifyH("LEFT")
-  suggestBlurb:SetTextColor(Widgets.unpackColor(colors.muted))
+  total = total + height
 
-  self.suggestRadios = buildRadioGroup(column, suggestBlurb, SUGGEST_OPTIONS, function(value)
-    MM.DB:SetSuggestMode(value)
-    self:Refresh()
-  end)
+  self.suggestRadios, anchor, height = buildSection(
+    column,
+    anchor,
+    28,
+    L["When binding an action"],
+    L["Some abilities are covered by a Smart Action (an interrupt, a per-class racial, ...). Choose what happens when you bind one of those to a slot."],
+    SUGGEST_OPTIONS,
+    select("SetSuggestMode")
+  )
+  total = total + height
 
+  if MM.Specs.IsForever() then
+    local rankRadios, _, rankHeight = buildSection(
+      column,
+      anchor,
+      28,
+      L["When capturing a ranked spell"],
+      L["Choose which rank a captured spell keeps as you learn new ranks. A slot's Rank menu changes it later."],
+      RANK_CAPTURE_OPTIONS,
+      select("SetRankCapture")
+    )
+    self.rankCaptureRadios = rankRadios
+    total = total + rankHeight
+  end
+
+  column:SetHeight(total)
   self:Refresh()
 end
 
@@ -143,5 +172,10 @@ function SettingsTab:Refresh()
   local suggestMode = MM.DB:GetSuggestMode()
   for value, radio in pairs(self.suggestRadios or {}) do
     radio:SetChecked(value == suggestMode)
+  end
+
+  local rankCapture = MM.DB:GetRankCapture()
+  for value, radio in pairs(self.rankCaptureRadios or {}) do
+    radio:SetChecked(value == rankCapture)
   end
 end

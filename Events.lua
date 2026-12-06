@@ -87,7 +87,10 @@ local function warmAndReevaluate()
   reevaluateProfile()
 end
 handlers.ACTIVE_PLAYER_SPECIALIZATION_CHANGED = warmAndReevaluate
-handlers.SPELLS_CHANGED = reevaluateProfile
+function handlers.SPELLS_CHANGED()
+  MM.Spells.ResetRanks()
+  reevaluateProfile()
+end
 -- Spending talent points can change a WoW Forever character's spec (its main talent tree).
 handlers.TRAIT_CONFIG_UPDATED = reevaluateProfile
 -- Professions stream in like spells do, and an empty GetProfessions reads the

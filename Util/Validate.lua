@@ -74,6 +74,12 @@ function Validate.Assignment(assignment)
     end
   end
 
+  if result.rankOffset ~= nil then
+    local offset = result.rankOffset
+    if assignment.type ~= "spell" or type(offset) ~= "number" or offset < 0 or offset % 1 ~= 0 then
+      return nil, "'rankOffset' must be a whole number of at least 0 on a spell assignment"
+    end
+  end
   if assignment.type == "macro" and not (result.nameHint or result.bodyHash) then
     return nil, "macro assignment needs 'nameHint' or 'bodyHash'"
   end

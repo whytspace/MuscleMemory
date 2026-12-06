@@ -77,6 +77,7 @@ function Stubs.new()
     mounts = {}, -- [id] = { name, spellId, icon, collected }
     battlePets = {}, -- [guid] = { speciesId, customName, name, icon }
     flyouts = {}, -- 1-based list of { id, name, numSlots, isKnown, slots }
+    rankedSpells = {}, -- known spell ids with a rank, listed in the spellbook after the flyouts
     equipmentSets = {}, -- [name] = id
     outfits = {}, -- [id] = { name, icon }
     globalMacros = {}, -- 1-based list of { name, icon, body }
@@ -239,6 +240,10 @@ function Stubs.new()
       end,
       PickupSpell = function(id)
         world.cursor = { type = "spell", id = id }
+      end,
+      GetSpellSubtext = function(id)
+        local spell = world.spells[id]
+        return spell and spell.rank and ("Rank " .. spell.rank) or ""
       end,
     },
     IsPlayerSpell = function(id)
@@ -434,8 +439,7 @@ function Stubs.new()
       end
       return nil
     end,
-    -- A single spellbook skill line holding every known flyout, enough to drive
-    -- the slot scan in Flyouts.Pickup.
+    -- A single spellbook skill line holding every known flyout, then every known ranked spell.
     C_SpellBook = {
       IsSpellKnown = function()
         return false
@@ -447,7 +451,7 @@ function Stubs.new()
         if line ~= 1 then
           return nil
         end
-        return { itemIndexOffset = 0, numSpellBookItems = #world.flyouts }
+        return { itemIndexOffset = 0, numSpellBookItems = #world.flyouts + #world.rankedSpells }
       end,
       GetSpellBookItemType = function(index)
         local flyout = world.flyouts[index]
@@ -455,6 +459,15 @@ function Stubs.new()
           return nil
         end
         return 4, flyout.id -- 4 == Enum.SpellBookItemType.Flyout
+      end,
+      GetSpellBookItemInfo = function(index)
+        local flyout = world.flyouts[index]
+        if flyout then
+          return { itemType = 4, actionID = flyout.id, name = flyout.name, subName = "" }
+        end
+        local id = world.rankedSpells[index - #world.flyouts]
+        local spell = world.spells[id]
+        return { itemType = 1, actionID = id, spellID = id, name = spell.name, subName = "Rank " .. spell.rank }
       end,
       PickupSpellBookItem = function(index)
         local flyout = world.flyouts[index]
@@ -662,7 +675,11 @@ function Stubs:setSpell(id, opts)
     icon = opts.icon or (1000 + id),
     known = opts.known == true,
     baseSpellId = opts.baseSpellId,
+    rank = opts.rank,
   }
+  if opts.rank and opts.known then
+    table.insert(self.world.rankedSpells, id)
+  end
   return self
 end
 

@@ -6,6 +6,7 @@ local function Spell(spellId)
   return {
     type = "spell",
     id = spellId,
+    rankOffset = 0,
   }
 end
 

@@ -30,6 +30,7 @@ local REQUIRED = {
   "C_SpecializationInfo.GetSpecialization",
   "C_SpecializationInfo.GetSpecializationInfo",
   "C_Spell.GetSpellInfo",
+  "C_Spell.GetSpellSubtext",
   "C_Spell.PickupSpell",
   "C_SpellBook.GetNumSpellBookSkillLines",
   "C_SpellBook.GetSpellBookItemInfo",
@@ -195,6 +196,24 @@ function Check:Slots()
   self:Run("spellbook", function()
     local lines = C_SpellBook.GetNumSpellBookSkillLines()
     return (lines or 0) > 0, tostring(lines) .. " skill lines"
+  end)
+  self:Run("spell ranks", function()
+    MM.Spells.ResetRanks()
+    local families, example = 0, nil
+    for line = 1, C_SpellBook.GetNumSpellBookSkillLines() do
+      local lineInfo = C_SpellBook.GetSpellBookSkillLineInfo(line)
+      for index = lineInfo.itemIndexOffset + 1, lineInfo.itemIndexOffset + lineInfo.numSpellBookItems do
+        local spellId = C_SpellBook.GetSpellBookItemInfo(index, Enum.SpellBookSpellBank.Player).spellID
+        local ranks = spellId and MM.Spells.KnownRanks(spellId)
+        if ranks and ranks[#ranks] == spellId then
+          families = families + 1
+          example = example or ("%s: %d ranks"):format(MM.Spells.GetInfo(spellId).name, #ranks)
+        end
+      end
+    end
+    -- Retail has no ranks; Forever characters know at least one ranked spell.
+    return (families > 0) == MM.Specs.IsForever(),
+      ("%d ranked spells%s"):format(families, example and (", " .. example) or "")
   end)
 end
 

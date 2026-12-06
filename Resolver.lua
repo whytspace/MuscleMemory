@@ -33,7 +33,10 @@ local resolvers = {
   spell = function(assignment, options)
     -- An override id (spec/talent rename) is neither known nor placeable;
     -- resolve on its base spell instead.
-    local id = MM.Spells.GetBaseSpell(assignment.id)
+    local id = MM.Spells.ResolveRank(MM.Spells.GetBaseSpell(assignment.id), assignment.rankOffset)
+    if not id then
+      return nil, "rank not known"
+    end
     local info = MM.Spells.GetInfo(id)
     -- The Single Button Assistant isn't a "known" spell; gate it on whether the
     -- assisted-combat feature is available instead.
@@ -52,7 +55,8 @@ local resolvers = {
     return {
       kind = "spell",
       id = id,
-      label = info and info.name or ("spell " .. tostring(id)),
+      label = info and MM.Spells.DisplayName(id) or ("spell " .. tostring(id)),
+      macroName = info and MM.Spells.MacroName(id),
       icon = info and info.icon,
       pickupAvailable = available,
     }
@@ -210,7 +214,9 @@ function Resolver:FindSmartActionsResolvingTo(assignment)
         )
     else
       -- Spells compare on the base id: resolution normalises overrides there.
-      local targetId = assignment.type == "spell" and MM.Spells.GetBaseSpell(assignment.id) or assignment.id
+      local targetId = assignment.type == "spell"
+          and MM.Spells.ResolveRank(MM.Spells.GetBaseSpell(assignment.id), assignment.rankOffset)
+        or assignment.id
       match = resolved.kind == assignment.type and resolved.id == targetId
     end
     if match then

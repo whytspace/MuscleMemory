@@ -32,6 +32,7 @@ local function capture()
     profiles = MM.Tables.DeepCopy(root.profiles),
     profile = root.profile,
     suggest = root.suggestSmartActions,
+    rankCapture = root.rankCapture,
     characterProfiles = characterProfiles,
   }
 end
@@ -41,6 +42,7 @@ local function restore(snapshot)
   root.profiles = MM.Tables.DeepCopy(snapshot.profiles)
   root.profile = snapshot.profile
   root.suggestSmartActions = snapshot.suggest
+  root.rankCapture = snapshot.rankCapture
   for key, state in pairs(root.characterState or {}) do
     state.profile = snapshot.characterProfiles[key]
   end
@@ -260,6 +262,9 @@ local DESCRIBE = {
   SetSuggestMode = function(value)
     return string.format(L["set suggestions to %s"], tostring(value))
   end,
+  SetRankCapture = function(value)
+    return string.format(L["set rank capture to %s"], tostring(value))
+  end,
   CreateSmartAction = function(name)
     return name and string.format(L["create Smart Action %s"], name) or L["create a Smart Action"]
   end,
@@ -453,6 +458,7 @@ local MUTATORS = {
   "SetFallback",
   "SetResponse",
   "SetSuggestMode",
+  "SetRankCapture",
   "CreateSmartAction",
   "CopyPredefinedSmartAction",
   "CloneSmartAction",

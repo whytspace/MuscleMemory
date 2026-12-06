@@ -33,6 +33,97 @@ function Spells.GetBaseSpell(spellId)
   return spellId
 end
 
+-- WoW Forever spells come in ranks: one spellbook entry per known rank, same name, subName "Rank N".
+-- Maps every known ranked spell id to its family's known rank ids, lowest rank first.
+local rankFamilies
+
+-- The rank number in a "Rank N" subtext (any locale), or nil.
+local function rankNumber(subtext)
+  return tonumber(subtext:match("^%D*(%d+)%D*$"))
+end
+
+local function buildRankFamilies()
+  local byName, complete = {}, true
+  for line = 1, C_SpellBook.GetNumSpellBookSkillLines() do
+    local lineInfo = C_SpellBook.GetSpellBookSkillLineInfo(line)
+    for index = lineInfo.itemIndexOffset + 1, lineInfo.itemIndexOffset + lineInfo.numSpellBookItems do
+      local item = C_SpellBook.GetSpellBookItemInfo(index, Enum.SpellBookSpellBank.Player)
+      if item.itemType == Enum.SpellBookItemType.Spell then
+        -- subName stays empty until the spell's text has loaded.
+        local rank = rankNumber(item.subName)
+        complete = complete and item.subName ~= ""
+        if rank then
+          byName[item.name] = byName[item.name] or {}
+          table.insert(byName[item.name], { rank = rank, spellId = item.spellID })
+        end
+      end
+    end
+  end
+
+  local families = {}
+  for _, entries in pairs(byName) do
+    table.sort(entries, function(left, right)
+      return left.rank < right.rank
+    end)
+    local family = {}
+    for _, entry in ipairs(entries) do
+      family[#family + 1] = entry.spellId
+      families[entry.spellId] = family
+    end
+  end
+  return families, complete
+end
+
+-- The known rank ids of the spell's family, lowest first; nil for a spell without ranks or one not known.
+function Spells.KnownRanks(spellId)
+  -- Retail has no ranks, though some subtexts carry a number.
+  if not MM.Specs.IsForever() then
+    return nil
+  end
+  if not rankFamilies then
+    local families, complete = buildRankFamilies()
+    if not complete then
+      return families[spellId]
+    end
+    rankFamilies = families
+  end
+  return rankFamilies[spellId]
+end
+
+-- The spell's name, with its rank when it has one: "Arcane Shot (Rank 2)".
+function Spells.DisplayName(spellId)
+  local info = Spells.GetInfo(spellId)
+  if not info then
+    return nil
+  end
+  local subtext = C_Spell.GetSpellSubtext(spellId) or ""
+  return MM.Specs.IsForever() and rankNumber(subtext) and string.format("%s (%s)", info.name, subtext) or info.name
+end
+
+-- The spell as a macro names it: the plain name casts the highest known rank, "Name(Rank N)" a lower one.
+function Spells.MacroName(spellId)
+  local info = Spells.GetInfo(spellId)
+  local ranks = Spells.KnownRanks(spellId)
+  if ranks and ranks[#ranks] ~= spellId then
+    return string.format("%s(%s)", info.name, C_Spell.GetSpellSubtext(spellId))
+  end
+  return info and info.name
+end
+
+function Spells.ResetRanks()
+  rankFamilies = nil
+end
+
+-- The rank a slot places: its own id, or with a rank offset the highest known rank minus that offset
+-- (nil when the offset reaches past the known ranks).
+function Spells.ResolveRank(spellId, rankOffset)
+  local ranks = rankOffset and Spells.KnownRanks(spellId)
+  if not ranks then
+    return spellId
+  end
+  return ranks[#ranks - rankOffset]
+end
+
 function Spells.IsKnown(spellId)
   if not spellId then
     return false

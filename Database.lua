@@ -652,6 +652,27 @@ function DB:SetSuggestMode(value)
   return true
 end
 
+-- How capturing a ranked spell (WoW Forever) stores its rank: "relative" follows the highest rank
+-- minus the captured rank's distance from it, "exact" keeps the captured rank, "highest" always
+-- follows the highest rank. An editing preference, so it lives on the account root.
+local RANK_CAPTURE_MODES = { relative = true, exact = true, highest = true }
+
+function DB:GetRankCapture()
+  local value = self:GetRoot().rankCapture
+  if RANK_CAPTURE_MODES[value] then
+    return value
+  end
+  return "relative"
+end
+
+function DB:SetRankCapture(value)
+  if not RANK_CAPTURE_MODES[value] then
+    return false, "rank capture must be relative, exact or highest"
+  end
+  self:GetRoot().rankCapture = value
+  return true
+end
+
 -- SmartActions -------------------------------------------------------------------
 -- Profile actions live in `profile.actions`; index `self:SmartActions()` directly.
 -- Predefined actions are immutable add-on data.

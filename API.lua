@@ -399,11 +399,12 @@ local CONFIG = {
   fallback = { get = "GetFallback", set = "SetFallback" },
   response = { get = "GetResponse", set = "SetResponse" },
   suggest = { get = "GetSuggestMode", set = "SetSuggestMode" },
+  rankCapture = { get = "GetRankCapture", set = "SetRankCapture" },
 }
 
 api.config = {
   -- get(key) -> value
-  -- Reads a setting: "fallback" | "response" | "suggest".
+  -- Reads a setting: "fallback" | "response" | "suggest" | "rankCapture".
   get = function(key)
     local entry = CONFIG[key]
     if not entry then

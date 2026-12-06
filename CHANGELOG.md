@@ -6,6 +6,8 @@ All notable player-facing changes are recorded here.
 
 - **[New]** Muscle Memory now runs in **WoW Forever**.
 - **[New]** On WoW Forever, the specialization condition matches the talent tree you spent the most points in.
+- **[New]** On WoW Forever, a spell slot can follow your highest rank, stay a set number of ranks below it, or keep one rank (Slot Editor → **Rank**).
+- **[New]** On WoW Forever, Settings → **When capturing a ranked spell** decides which rank a captured spell keeps.
 - **[Change]** Exports from retail and WoW Forever can only be imported into the same game.
 - **[Change]** Updated for patch 12.1.7.
 

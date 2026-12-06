@@ -962,13 +962,48 @@ function LayersTab:BuildEditor(parent, layerId, layer)
   dropHint:SetPoint("RIGHT", inset, "RIGHT", -14, 0)
   dropHint:SetJustifyH("LEFT")
 
-  -- Regular assignments can be promoted into a new Smart Action in one step.
   local sectionAnchor = dropHint
+  local ranks = assignment and assignment.type == "spell" and MM.Spells.KnownRanks(assignment.id)
+  if ranks then
+    local rankLabel = Widgets.Label(inset, "GameFontNormalSmall", L["Rank"])
+    rankLabel:SetPoint("TOPLEFT", dropHint, "BOTTOMLEFT", 0, -12)
+    local rankDropdown = Widgets.Dropdown(inset, 200, function()
+      local items = {}
+      local function add(label, selected, choice)
+        items[#items + 1] = {
+          label = label,
+          selected = selected,
+          onClick = function()
+            assignSlot(layerId, slot, choice)
+          end,
+        }
+      end
+      for offset = 0, math.max(#ranks - 1, assignment.rankOffset or 0) do
+        add(
+          offset == 0 and L["Highest rank"] or string.format(L["Highest rank − %d"], offset),
+          assignment.rankOffset == offset,
+          { type = "spell", id = ranks[1], rankOffset = offset }
+        )
+      end
+      for _, rankId in ipairs(ranks) do
+        add(
+          C_Spell.GetSpellSubtext(rankId),
+          assignment.rankOffset == nil and assignment.id == rankId,
+          { type = "spell", id = rankId }
+        )
+      end
+      return { items = items }
+    end)
+    rankDropdown:SetPoint("TOPLEFT", rankLabel, "BOTTOMLEFT", 0, -6)
+    sectionAnchor = rankDropdown
+  end
+
+  -- Regular assignments can be promoted into a new Smart Action in one step.
   if assignment and assignment.type ~= "empty" and assignment.type ~= "action" then
     local convert = Widgets.Button(inset, L["Convert to Smart Action"], 180, function()
       convertToSmartAction(layerId, slot, assignment)
     end)
-    convert:SetPoint("TOPLEFT", dropHint, "BOTTOMLEFT", 0, -12)
+    convert:SetPoint("TOPLEFT", sectionAnchor, "BOTTOMLEFT", 0, -12)
     sectionAnchor = convert
   end
 

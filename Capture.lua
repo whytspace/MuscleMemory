@@ -11,8 +11,23 @@ end
 
 -- Spells capture as their base spell: a spec/talent override id (e.g. Chrono
 -- Flames for Living Flame) is neither known nor placeable on other specs.
+-- A rank captured as following the highest rank is named by the first rank.
 local function spellAssignment(id)
-  return { type = "spell", id = MM.Spells.GetBaseSpell(id) }
+  id = MM.Spells.GetBaseSpell(id)
+  local ranks = MM.Spells.KnownRanks(id)
+  local mode = MM.DB:GetRankCapture()
+  if not ranks or mode == "exact" then
+    return { type = "spell", id = id }
+  end
+  local offset = 0
+  if mode == "relative" then
+    for position, rankId in ipairs(ranks) do
+      if rankId == id then
+        offset = #ranks - position
+      end
+    end
+  end
+  return { type = "spell", id = ranks[1], rankOffset = offset }
 end
 
 local function macroAssignment(index, slot)

@@ -306,7 +306,7 @@ function Macros.RenderTemplate(template, resolved)
     return (tostring(value or ""):gsub("%%", "%%%%"))
   end
 
-  local body = template:gsub("%%name%%", escape(resolved.label))
+  local body = template:gsub("%%name%%", escape(resolved.macroName or resolved.label))
   body = body:gsub("%%id%%", escape(resolved.id))
 
   if #body > MM.MACRO_BODY_LIMIT then
