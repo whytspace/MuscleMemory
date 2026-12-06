@@ -4,6 +4,8 @@ All notable player-facing changes are recorded here.
 
 ## Unreleased
 
+## v21 - 2026-12-06
+
 - **[New]** On WoW Forever, a **Talent Set** condition limits a layer or candidate to your primary or secondary talents.
 
 ## v20 - 2026-12-06
